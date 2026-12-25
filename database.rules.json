@@ -1,0 +1,43 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "m": {
+      "$code": {
+        ".read": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+        ".write": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.exists() && (!data.exists() || newData.child('r').val() > data.child('r').val())",
+        ".validate": "newData.hasChildren(['r','d','t'])",
+        "r": {
+          ".validate": "newData.isNumber()"
+        },
+        "d": {
+          ".validate": "newData.isString() && newData.val().length < 4000"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "l": {
+      "$code": {
+        ".read": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+        "$seat": {
+          ".write": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && $seat.matches(/^[ab]$/) && newData.exists() && root.child('m').child($code).exists()",
+          ".validate": "newData.hasChildren(['t','a'])",
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "a": {
+            ".validate": "newData.isString() && newData.val().length < 120"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
