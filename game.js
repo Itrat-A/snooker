@@ -178,7 +178,10 @@ const stick=new T.Group(),tilt=new T.Group();stick.add(tilt);sc.add(stick);tilt.
 const part=(r1,r2,l,x,col)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,l,20),new T.MeshPhysicalMaterial({color:lin(col),roughness:col==='#c99a45'?.25:.32,metalness:col==='#c99a45'?1:0,clearcoat:.9,clearcoatRoughness:.12}));m.rotation.z=-Math.PI/2;m.position.x=x-l/2;m.castShadow=true;tilt.add(m)};
 part(.04,.04,.05,0,'#2f7fc0');part(.043,.043,.05,-.05,'#c99a45');part(.043,.08,4.9,-.1,'#e0b06a');part(.081,.083,.07,-5,'#c99a45');part(.083,.092,.5,-5.07,'#120807');part(.0925,.093,.05,-5.57,'#c99a45');part(.093,.115,2,-5.62,'#3a120c');part(.116,.116,.08,-7.62,'#0c0605');
 const look=(aiming,pull,full)=>{stick.visible=aiming;for(const o of[L1,L2,L3,ring])o.visible=false;if(!aiming)return;
- const dx=Math.cos(ang),dz=Math.sin(ang);stick.position.set(cue.x,R,cue.z);stick.rotation.y=-ang;tilt.position.set(-(R+.1+pull),.03+Math.max(0,pull)*.17,0);
+ const dx=Math.cos(ang),dz=Math.sin(ang);stick.position.set(cue.x,R,cue.z);stick.rotation.y=-ang;
+ // near a cushion the butt has to lift over the rail, as a player would
+ const back=Math.min(dx?(dx>0?cue.x+HL:cue.x-HL)/dx:99,dz?(dz>0?cue.z+HW:cue.z-HW)/dz:99),room=Math.max(0,back-.32),el=Math.min(.36,Math.max(.17,Math.atan(.27/(room+.001)))),up=el>.17?Math.min(.2,Math.max(0,.27-Math.tan(el)*room)):0;
+ tilt.rotation.z=-el;tilt.position.set(-(R+.1+pull),.03+up+Math.max(0,pull)*Math.tan(el),0);
  let t=1e9,hit=null;for(const b of B){if(b===cue||!b.on)continue;const x=b.x-cue.x,z=b.z-cue.z,p=x*dx+z*dz,q=x*x+z*z-p*p;if(p<=0||q>=4*R*R)continue;const k=p-Math.sqrt(4*R*R-q);if(k<t){t=Math.max(0,k);hit=b}}
  for(const[p,v,m]of[[cue.x,dx,HL-R],[cue.z,dz,HW-R]])if(Math.abs(v)>1e-6){const k=(Math.sign(v)*m-p)/v;if(k<t){t=k;hit=null}}
  if(!full){line(L1,cue.x+dx*R,cue.z+dz*R,ang,Math.min(1.8,t-R));return}
