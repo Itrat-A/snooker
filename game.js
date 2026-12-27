@@ -174,7 +174,7 @@ const shade=tex(512,400,(g,w,h)=>{let q=g.createRadialGradient(w/2,h/2,20,w/2,h/
 for(const[w,x,z,ry]of[[RX,0,-RZ/2,0],[RX,0,RZ/2,Math.PI],[RZ,-RX/2,0,Math.PI/2],[RZ,RX/2,0,-Math.PI/2]]){const m=new T.Mesh(new T.PlaneGeometry(w,RH),new T.MeshBasicMaterial({map:wall,toneMapped:false}));m.position.set(x,FL+RH/2,z);m.rotation.y=ry;room.add(m)}
 // sofas, tables and pillars as one mesh, shaded by hand from above
 {const V=[],K=[],N=[];const box=(x,y,z,w,h,d,c)=>{const b=new T.BoxGeometry(w,h,d).toNonIndexed(),p=b.attributes.position,m=b.attributes.normal;for(let i=0;i<p.count;i++){V.push(p.getX(i)+x,p.getY(i)+y+FL,p.getZ(i)+z);const k=(m.getY(i)>.5?1.35:m.getY(i)<-.5?.3:Math.abs(m.getX(i))>.5?.72:.9)*(p.getY(i)>0?1:.62),q=cg(c,k);K.push(q.r,q.g,q.b)}b.dispose()};
- const sofa=(x,z,L,side,c)=>{const o=side?(a,y,b,w,h,d,k)=>box(x+b*side,y,z+a,d,h,w,k):(a,y,b,w,h,d,k)=>box(x+a,y,z+b*Math.sign(z)*1,w,h,d,k);o(0,1,0,L,1.6,4.4,c);o(0,2.6,1.9,L,2.6,1.1,c);for(const e of[-1,1])o(e*(L/2-.5),1.9,0,1.1,1.6,4.4,c);for(let i=0,n=Math.round(L/3.6);i<n;i++)o((i-(n-1)/2)*(L-2.4)/n,2,-.3,(L-2.6)/n-.12,.55,3.4,c)};
+ const sofa=(x,z,L,side,c)=>{const o=side?(a,y,b,w,h,d,k)=>box(x+b*side,y,z+a,d,h,w,k):(a,y,b,w,h,d,k)=>box(x+a,y,z+b*Math.sign(z)*1,w,h,d,k);o(0,1,.05,L-1.8,1.6,4.1,c);o(0,2.3,1.75,L-1.8,3.2,1.1,c);for(const e of[-1,1])o(e*(L/2-.5),1.45,0,1.1,2.5,4.6,c);for(let i=0,n=Math.round(L/3.6);i<n;i++)o((i-(n-1)/2)*(L-2.4)/n,2,-.3,(L-2.6)/n-.12,.55,3.4,c)};
  const red='#8e3b34',tanC='#a8764a',dk='#4a2e22';
  for(const x of[-20,0,20])for(const z of[-1,1])sofa(x,z*22.5,11,0,x?red:tanC);for(const z of[-10,10])for(const x of[-1,1])sofa(x*30,z,10,x,z>0?red:tanC);
  for(const x of[-10,10])for(const z of[-1,1]){box(x,1.7,z*22.5,3,.3,3,dk);box(x,.8,z*22.5,.7,1.6,.7,dk);box(x,2.35,z*22.5,.5,1,.5,'#ffd9a0')}
@@ -241,7 +241,7 @@ const film=(d,o)=>{if(!top)return false;const snap=C.m<0||calm,k=(v,rate)=>snap?
  const see=(n,to,rate)=>{const x=(to-E[n])*k(0,rate);far=Math.max(far,Math.abs(to-E[n]-x));E[n]+=x};see('k',eye.on?1:0,E.r);if(eye.on){for(const n of['x','z','p','d'])see(n,eye[n],12);const y=wrap(eye.y-E.y)*k(0,14);far=Math.max(far,Math.abs(wrap(eye.y-E.y)-y));E.y=wrap(E.y+y)}else if(E.k<.03)E.r=5;
  const l=E.k*E.k*(3-2*E.k);if(l>.0005){const c=Math.cos(E.p)*E.d,x=Math.max(-33,Math.min(33,E.x-Math.cos(E.y)*c)),z=Math.max(-25,Math.min(25,E.z-Math.sin(E.y)*c)),off=Math.abs(x)>HL||Math.abs(z)>HW;
   P.lerp(new T.Vector3(x,Math.max(off?.8:.32,R+Math.sin(E.p)*E.d),z),l);A.lerp(new T.Vector3(E.x,R*.8,E.z),l);fov+=(pf*1.05-fov)*l;ox*=1-l;oy+=(top.py-oy)*l}
- cam.position.copy(P);cam.up.set(0,1,0);cam.lookAt(A);cam.fov=fov;cam.aspect=W/H;cam.near=Math.max(.15,(P.y-9)*.6);cam.setViewOffset(W,H,ox,oy,W,H);cam.updateMatrixWorld();
+ cam.position.copy(P);cam.up.set(0,1,0);cam.lookAt(A);cam.fov=fov;cam.aspect=W/H;cam.near=Math.max(.3,(P.y-9)*.6);cam.setViewOffset(W,H,ox,oy,W,H);cam.updateMatrixWorld();
  // the lamps would block a view from above
  const up=Math.max(0,Math.min(1,(6.4-P.y)/1.6));lamps.visible=up>.02;beams.forEach(b=>b.visible=rich);for(const m of[shadeM,glowM,rodM])m.opacity=up;beamM.uniforms.k.value=.16*up;
  // where the far edge of the table ends on screen, so the room behind it can fall out of focus
@@ -355,11 +355,15 @@ const speed=p=>.9+(TOP-.9)*Math.pow(p,1.9);
 let began=0,rp=0,sentAim=0,lastAim='';
 let strike=0,go=0,last=0,acc=0,raf=0;
 // Frame rate watch. If drawing is slow the picture gets a little softer, in steps, until play is smooth.
-let run=0,avg=0,lvl=0,was=0,done=false;try{lvl=Math.max(0,Math.min(SHARP.length-1,+localStorage.getItem('snooker-lvl')||0))}catch{}
-const keepLvl=()=>{try{localStorage.setItem('snooker-lvl',lvl)}catch{}};
-const watch60=gap=>{if(!view||done||document.hidden)return;if(gap>1500){run=0;avg=0;return}if(++run<6)return;avg+=gap;if(run<(gap>70?11:20))return;const ms=avg/(run-5);run=5;avg=0;
+let run=0,avg=0,lvl=0,was=0,done=false;try{lvl=Math.max(0,Math.min(SHARP.length-1,+localStorage.getItem('snooker-lvl2')||0))}catch{}
+const keepLvl=()=>{try{localStorage.setItem('snooker-lvl2',lvl)}catch{}};
+let gaps=[],good=0,since=0;const bad=new Set();
+const watch60=gap=>{if(!view||done||document.hidden)return;const now=performance.now();if(!since)since=now;if(gap>1500){gaps=[];return}if(now-since<2500||++run<6)return;gaps.push(gap);if(gaps.length<(gap>70?9:30))return;
+ // the middle value, so one long frame while something loads does not count
+ const ms=gaps.sort((a,b)=>a-b)[gaps.length>>1];gaps=[];
  if(was&&ms>was*.93){done=true;if(ms<40&&lvl){lvl--;view.setSharp(SHARP[lvl]);keepLvl()}return} // not the drawing that is slow, so give the sharpness back
- was=0;if(ms<23)return;if(gfx){gfx=0;gfxText();try{localStorage.setItem('snooker-gfx',0)}catch{}view.rich(false);was=ms;return}if(lvl<SHARP.length-1){was=ms;lvl++;view.setSharp(SHARP[lvl]);keepLvl()}else done=true};
+ was=0;if(ms<17.8&&lvl&&!gfx&&!bad.has(lvl-1)){if(++good>5){good=0;lvl--;view.setSharp(SHARP[lvl]);keepLvl()}return}good=0;
+ if(ms<23)return;if(gfx){gfx=0;gfxText();try{localStorage.setItem('snooker-gfx',0)}catch{}view.rich(false);was=ms;return}if(lvl<SHARP.length-1){was=ms;bad.add(lvl);lvl++;view.setSharp(SHARP[lvl]);keepLvl()}else done=true};
 const loop=t=>{raf=0;const gap=t-last;watch60(gap);const d=Math.min(.06,gap/1000||.016);last=t;let again=false;
  if(strike>0){strike-=d;again=true;if(strike<=0){strikeCue(hit0);clock=0;hear('tip',.15+go*.85,cue);shot={first:0,pots:[],white:false};live=true;acc=0;began=0;paint()}}
  let mv=false;const c0=began=live?clock:0;if(live){acc+=d*PACE;mv=true;while(acc>1/300&&mv){acc-=1/300;mv=step(1/300)}}
@@ -369,7 +373,7 @@ const loop=t=>{raf=0;const gap=t-last;watch60(gap);const d=Math.min(.06,gap/1000
  if(live&&!mv&&!again)settle();else if(live)again=true;
  if(online&&code&&can()){const a=JSON.stringify([D.rev,+ang.toFixed(4),+cue.x.toFixed(3),+cue.z.toFixed(3),+power.toFixed(2)]);if(a!==lastAim){if(t-sentAim>300){sentAim=t;lastAim=a;beat()}else again=true}}
  if(again||cams)kick()};
-let inLoop=false;const kick=()=>{if(raf)return;const on=inLoop;raf=requestAnimationFrame(t=>{if(!on&&t-last>200){last=t-16;run=0;avg=0}inLoop=true;try{loop(t)}finally{inLoop=false}})};
+let inLoop=false;const kick=()=>{if(raf)return;const on=inLoop;raf=requestAnimationFrame(t=>{if(!on&&t-last>200){last=t-16;run=0;gaps=[]}inLoop=true;try{loop(t)}finally{inLoop=false}})};
 const swing=()=>{froze=spent();held={x:cue.x,z:cue.z,a:ang,t:S.turn};S.hand=false;strike=.11;openSpin(false);$('say').textContent='';setPower(0);if(mine())setEye(false);$('pow').setAttribute('aria-disabled','true');$('spin').disabled=true;kick()};
 const shoot=()=>{if(!can()||power<.03){setPower(0);return}
  go=+power.toFixed(4);ang=+ang.toFixed(6);spin=+spin.toFixed(3);side=+side.toFixed(3);lay(snap());{const v=speed(go);hit0={u:+(Math.cos(ang)*v).toFixed(6),w:+(Math.sin(ang)*v).toFixed(6),s:spin,e:side}}const before=snap();S.hand=false;plan=resolve(hit0);
