@@ -1,6 +1,6 @@
 // Lets the app install and open without internet. Raise the number when files in lib/, icons/ or img/ change.
-const CACHE = "snooker-2";
-const FILES = ["./", "index.html", "game.js", "config.js", "manifest.webmanifest", "lib/three.min.js", "lib/archivo.woff2", "img/cloth.jpg", "img/floor.jpg", "img/room.jpg", "img/table.jpg", "img/ball.jpg", "img/shadow.png", "img/geo.js", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "snooker-3";
+const FILES = ["./", "index.html", "game.js", "config.js", "manifest.webmanifest", "lib/three.min.js", "lib/archivo.woff2", "img/cloth.webp", "img/floor.webp", "img/room.webp", "img/table.webp", "img/ball.webp", "img/shadow.png", "img/geo.js", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(

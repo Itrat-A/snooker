@@ -11,10 +11,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" as="image" href="img/cloth.jpg">
-<link rel="preload" as="image" href="img/table.jpg">
-<link rel="preload" as="image" href="img/room.jpg">
-<link rel="preload" as="image" href="img/floor.jpg">
+<link rel="preload" as="image" href="img/cloth.webp">
+<link rel="preload" as="image" href="img/table.webp">
+<link rel="preload" as="image" href="img/room.webp">
+<link rel="preload" as="image" href="img/floor.webp">
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(lib/archivo.woff2) format("woff2")}
 :root{color-scheme:dark;--room:#26335a;--deep:#1a2342;--a:#ffd21f;--pk:#ff9dbd;--ink:#1a2342}
@@ -46,7 +46,7 @@ header button[aria-pressed=true]{background:var(--a);border-color:var(--a);color
 /* short messages: they show for a few seconds at the top, then clear the view */
 .msg{position:absolute;z-index:2;top:calc(var(--t) + 5px);left:calc(var(--l) + 70px);right:calc(var(--r) + 62px);pointer-events:none;text-align:center;font-weight:600;font-size:13.5px;line-height:1.3}
 .msg>div{display:inline-block;background:#1d2848d9;border-radius:8px;padding:3px 12px}.msg>div:empty,.msg>[hidden]{display:none}#say.gone,#tip.gone{opacity:0;transition:opacity .5s}
-#note{background:var(--ink)}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#1d2848e6!important;padding:8px 18px!important;font-size:15px}#note{background:var(--ink)}
 /* the cue you pull, on the right */
 #pow{position:absolute;z-index:2;right:var(--r);top:calc(var(--t) + 6px);bottom:calc(var(--b) + 8px);width:48px;border-radius:24px;background:linear-gradient(90deg,#1d2848b0,#1d284880 50%,#1d2848b0);box-shadow:inset 0 0 0 1px #ffffff45;touch-action:none;cursor:grab;overflow:hidden}
 #pow i{position:absolute;inset:0 0 auto;height:0;opacity:.8;background:linear-gradient(#3fc25f,#ffd21f 45%,#ff7a2f 70%,#e3202f) 0 0/100% var(--h,300px) no-repeat}
@@ -81,7 +81,7 @@ header button[aria-pressed=true]{background:var(--a);border-color:var(--a);color
 </style>
 <div id="app">
 <main class="stage" id="stage"><canvas id="cv" aria-label="Snooker table. Drag to turn the cue."></canvas><div class="toast" id="toast"></div></main>
-<header><button id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>Menu</span></button><button id="look" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 10S4.5 4.5 10 4.5 18.500 10 18.500 10 15.500 15.500 10 15.500 1.500 10 1.500 10z"/><circle cx="10" cy="10" r="2.600"/></svg><span>Look</span></button><button id="cam" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.500" y="5.500" width="11" height="9.500" rx="2"/><path d="M12.500 9l6-3v8.500l-6-3"/></svg><span>Top view</span></button><button id="full" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>Full</span></button></header><div class="msg"><div id="say" aria-live="polite"></div><div id="tip" hidden>Drag to walk round, up or down for height. Pinch to zoom. Tap any ball to look at it.</div><div id="note" role="status" hidden></div></div>
+<header><button id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>Menu</span></button><button id="look" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 10S4.5 4.5 10 4.5 18.500 10 18.500 10 15.500 15.500 10 15.500 1.500 10 1.500 10z"/><circle cx="10" cy="10" r="2.600"/></svg><span>Look</span></button><button id="cam" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.500" y="5.500" width="11" height="9.500" rx="2"/><path d="M12.500 9l6-3v8.500l-6-3"/></svg><span>Top view</span></button><button id="full" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>Full</span></button></header><div class="msg"><div id="say" aria-live="polite"></div><div id="tip" hidden>Drag to walk round, up or down for height. Pinch to zoom. Tap any ball to look at it.</div><div id="load" role="status" hidden></div><div id="note" role="status" hidden></div></div>
 <div id="pow" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Shot power. Arrow keys change it, Enter shoots." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><b></b><span>Pull</span></div>
 <footer id="bar" aria-label="Score"><div class="bd"><div class="pl" id="p1"><span class="fl"></span><b></b><u></u><output>0</output></div><div id="clk">0:00</div><div class="pl" id="p2"><span class="fl"></span><b></b><u></u><output>0</output></div><div class="sl" id="s1"><div id="shot"><span>30</span><i></i></div></div><div id="fr">Frames 0 - 0</div><div class="sl" id="s2"><div id="info"></div></div></div></footer>
 <button id="spin" aria-label="Spin" aria-expanded="false"><i></i></button>
@@ -149,7 +149,6 @@ details{margin:0 0 18px}summary{cursor:pointer;font-weight:700;padding:10px 0}de
 
 <script src="config.js"></script>
 <script src="lib/three.min.js"></script>
-<script src="img/geo.js"></script>
 <script src="game.js"></script>
-<script>if("serviceWorker"in navigator&&location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker?.register("sw.js").catch(()=>{})</script>
+<script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("snooker-ready",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body></html>
