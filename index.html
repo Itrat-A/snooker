@@ -37,7 +37,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .toast.go{opacity:.97}.toast b{display:block;font-size:26px;font-weight:900;line-height:1.1}
 /* top corners */
 header{position:absolute;z-index:2;pointer-events:none;top:calc(var(--t) + 8px);left:var(--l);right:calc(var(--r) + 66px);display:flex;gap:8px;align-items:flex-start}
-header button{pointer-events:auto;flex:none;background:#1a0810a0;border:1px solid #e2b96a80;border-radius:8px;font-size:14px;padding:0 12px;box-shadow:0 3px 12px #0007}
+header button{pointer-events:auto;flex:none;display:grid;justify-items:center;gap:1px;min-width:50px;min-height:46px;padding:4px 8px;background:#1a100ca8;border:1px solid #ffffff38;border-radius:12px;font-size:11.5px;font-weight:600;line-height:1.15;box-shadow:0 3px 12px #0005}
 header button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--ink)}
 .msg>div{display:inline-block;background:#12050a99;border-radius:8px;padding:4px 12px}.msg>div:empty,.msg>[hidden]{display:none}.msg{flex:1;text-align:left;font-weight:600;font-size:14px;line-height:1.3;padding-top:4px;text-shadow:0 1px 3px #000,0 0 10px #000}
 #note{width:max-content;max-width:100%;margin-top:4px;background:var(--ink);border-radius:8px;padding:5px 12px;font-size:13px}
@@ -67,14 +67,14 @@ header button[aria-pressed=true]{background:var(--a);border-color:var(--a);color
 .balls{display:flex;gap:4px;min-height:15px;align-items:center}.balls i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 10%,#fff0 28%),var(--c);box-shadow:0 1px 3px #000a}
 #left{font-weight:800;font-size:17px;line-height:1.05}
 @container (max-width:760px){.vis{display:none!important}#bar>*{padding:0 11px}}
-@container (max-width:600px){#left{display:none!important}.pl b{font-size:14px}header button{padding:0 9px;font-size:13px}.msg{font-size:13px}}
+@container (max-width:600px){#left{display:none!important}.pl b{font-size:14px}.msg{font-size:13px}}
 @container (max-width:470px){.mid{display:none!important}}
 @media(min-width:900px) and (min-height:560px){#app{--bar:62px}#spin{width:80px;height:80px}#bar{padding-left:calc(var(--l) + 56px)}.pl{flex-basis:280px}.pl b{font-size:21px}.pl output{font-size:36px}#fr,#left{font-size:22px}#bar small{font-size:14px}.balls i{width:20px;height:20px}}
-@container (min-height:560px){header button{font-size:16px;padding:0 16px}.msg{font-size:17px}#pow{top:max(8px,calc(50% - 230px));bottom:calc(var(--in) + 26px)}}
+@container (min-height:560px){header button{font-size:13px;min-width:62px;min-height:54px}.msg{font-size:17px}#pow{top:max(8px,calc(50% - 230px));bottom:calc(var(--in) + 26px)}}
 </style>
 <div id="app">
 <main class="stage" id="stage"><canvas id="cv" aria-label="Snooker table. Drag to turn the cue."></canvas><div class="toast" id="toast"></div></main>
-<header><button id="menu">Menu</button><div class="msg"><div id="say" aria-live="polite"></div><div id="tip" hidden>Drag to walk round, up or down for height. Pinch to zoom. Tap any ball to look at it.</div><div id="note" role="status" hidden></div></div><button id="look" aria-pressed="false">Look around</button><button id="cam" hidden></button><button id="full" hidden aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" style="display:block"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button></header>
+<header><button id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>Menu</span></button><div class="msg"><div id="say" aria-live="polite"></div><div id="tip" hidden>Drag to walk round, up or down for height. Pinch to zoom. Tap any ball to look at it.</div><div id="note" role="status" hidden></div></div><button id="look" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 10S4.5 4.5 10 4.5 18.500 10 18.500 10 15.500 15.500 10 15.500 1.500 10 1.500 10z"/><circle cx="10" cy="10" r="2.600"/></svg><span>Look</span></button><button id="cam" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.500" y="5.500" width="11" height="9.500" rx="2"/><path d="M12.500 9l6-3v8.500l-6-3"/></svg><span>Top view</span></button><button id="full" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>Full</span></button></header>
 <div id="pow" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Shot power. Arrow keys change it, Enter shoots." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><b></b><span>Pull</span></div>
 <footer id="bar" aria-label="Score">
 <div class="pl" id="p1"><b></b><output>0</output></div>
@@ -125,8 +125,8 @@ details{margin:0 0 18px}summary{cursor:pointer;font-weight:700;padding:10px 0}de
 <details id="rules"><summary>How to play</summary><ul>
 <li>On two phones, one of you creates a match and sends the code. The other enters it and joins. You see each other's shots, and the match waits if one of you leaves. A green dot by your partner's name means they are here now.</li>
 <li>Hold the phone sideways. The table fills the screen and the score runs along the bottom.</li>
-<li>You play from behind the cue. Drag left or right to turn, slowly for tiny changes and quickly to swing round, or tap a ball to aim at it. Drag up or down to raise or lower your eyes. You can change the aim speed in the Menu.</li>
-<li>Tap Look around to walk round the table. Drag any way, pinch to zoom, and tap any ball to check its angle. Two fingers do the same at any time. Your aim does not move.</li>
+<li>You play from behind the cue. Drag left or right to turn, slowly for tiny changes and quickly to swing round, or tap a ball to aim at it. Drag up or down to raise or lower your eyes, and pinch to come closer or step back. You can change the aim speed in the Menu.</li>
+<li>Tap Look to walk round the table. Drag any way, pinch to zoom, and tap any ball to check its angle. Your aim does not move.</li>
 <li>Pull the cue on the right down and let go to shoot. Push it back to the top to cancel. Tap the white ball in the bottom left corner to add top, back or side spin.</li>
 <li>Pot a red (1 point), then any colour, then a red again. Colours come back until the reds are gone.</li>
 <li>Then clear the colours in order: yellow 2, green 3, brown 4, blue 5, pink 6, black 7.</li>

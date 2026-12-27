@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i);
-const R=.22,HL=9.9,HW=4.95,CU=.42,BX=-5.813,DR=1.62,TOP=34; // ball radius, half length, half width, cushion depth, baulk line, D radius, top speed
+const R=.19,HL=9.9,HW=4.95,CU=.42,BX=-5.813,DR=1.62,TOP=34; // ball radius, half length, half width, cushion depth, baulk line, D radius, top speed
 const JC=.52,JM=.46,KR=.14; // half-openings of the corner and middle pockets, and how round the cushion ends are
 const NAME=['white','red','yellow','green','brown','blue','pink','black'],COL=['#fbf5e4','#c50f26','#f7c600','#0c8f48','#7b3d12','#1c5fd6','#f58fb2','#141216'];
 const SPOT={2:[BX,DR],3:[BX,-DR],4:[BX,0],5:[0,0],6:[HL/2,0],7:[8.1,0]};
@@ -47,7 +47,7 @@ let live=false,shot=null,spin=0,side=0,noises=[],hit0=null,clock=0;
 const hear=(k,v,b)=>noises.push([k,v,b.x,b.z,clock]);
 const still=b=>{b.u=b.w=b.a=b.c=b.s=0};
 const snap=()=>B.map(b=>[+b.x.toFixed(5),+b.z.toFixed(5),b.on?1:0]),lay=b=>b.forEach((q,i)=>{const o=B[i];o.x=q[0];o.z=q[1];still(o);if(q[2]||o.on)o.t=0;o.on=q[2]});
-const SLIDE=10,ROLL=1.1,TWIST=9;
+const SLIDE=10,ROLL=1.1,TWIST=10.4;
 // h: speed along x and z, then top/back spin and side spin from -1 to 1
 const strikeCue=h=>{const v=Math.sqrt(h.u*h.u+h.w*h.w),k=1.4/R;cue.u=h.u;cue.w=h.w;cue.a=k*h.s*h.w;cue.c=-k*h.s*h.u;cue.s=k*h.e*v};
 const rail=(b,ax,sg)=>{ // ax 0: end cushion, 1: side cushion; sg: which one
@@ -87,7 +87,7 @@ const respot=v=>{const b=B.find(q=>q.v===v);b.on=0;let p=null;for(const w of[v,7
 const inD=(x,z)=>{x=Math.min(x,BX);const dx=x-BX,q=Math.hypot(dx,z);return q>DR?[BX+dx/q*DR,z/q*DR]:[x,z]};
 const placeWhite=()=>{cue.on=1;cue.t=0;still(cue);for(const p of[[BX-.2,.81],[BX-.3,.6],[BX-.3,-.6],[BX-1,0],[BX-.6,0],[BX-.1,-.81]])if(freeAt(...p,cue)){[cue.x,cue.z]=p;return}
  for(let x=0;x<1.6;x+=.1)for(let z=-1.5;z<=1.5;z+=.1){const p=inD(BX-x,z);if(freeAt(...p,cue)){[cue.x,cue.z]=p;return}}};
-const rack=()=>{let k=1;for(let r=0;r<3;r++)for(let j=0;j<=r;j++){const b=B[k++];b.x=SPOT[6][0]+2*R+.03+r*R*1.75;b.z=(j-r/2)*R*2.02}
+const rack=()=>{let k=1;for(let r=0;r<3;r++)for(let j=0;j<=r;j++){const b=B[k++];b.x=+(SPOT[6][0]+2*R+.03+r*R*1.75).toFixed(5);b.z=+((j-r/2)*R*2.02).toFixed(5)}
  B.forEach(b=>{b.on=1;b.t=0;still(b);if(b.v>1)[b.x,b.z]=SPOT[b.v]});placeWhite()};
 const simulate=()=>{let n=0;while(step(1/300)&&n++<15000);};
 
@@ -99,34 +99,34 @@ let turned=false;const app=$('app'),L=e=>turned?[e.clientY,document.body.clientW
 const orient=()=>{const w=document.body.clientWidth,h=document.body.clientHeight;turned=h>w&&matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('turn',turned);app.style.width=turned?h+'px':'';app.style.height=turned?w+'px':''};orient();
 // walking round the table: yaw and height angle, distance, and the point being looked at
 const eye={on:false,y:0,p:.4,d:6,x:0,z:0};
-const cv=$('cv');const PACE=1.15;let tiltUp=.2,held=null,ang=0,power=0,view=null;
+const cv=$('cv');const PACE=1.15;let tiltUp=.3,zoom=1,held=null,ang=0,power=0,view=null;
 let R3=null;try{R3=new THREE.WebGLRenderer({canvas:cv,alpha:false,antialias:true,powerPreference:'high-performance'})}catch{}
 if(R3)view=(()=>{
 const T=THREE,lin=h=>new T.Color(h).convertSRGBToLinear();
 R3.outputEncoding=T.sRGBEncoding;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=.92;;R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFShadowMap;R3.shadowMap.autoUpdate=false;
-const sc=new T.Scene();sc.background=lin('#0d0406');const cam=new T.PerspectiveCamera(26,1,.15,220);
+const sc=new T.Scene();sc.background=lin('#2a1d18');const cam=new T.PerspectiveCamera(26,1,.15,220);
 // what the polished surfaces reflect: a dark lounge, three long lamps over the table and the glow of the cloth
 {const e=new T.Scene();e.background=lin('#1a090c');const box=(w,h,d,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m)};
 for(const x of[-5.2,0,5.2])box(3.7,.1,1.5,x,6,0,new T.Color(17,15.4,12.4));
 for(let i=0;i<8;i++){const a=i/8*6.283;box(.5,1.1,.5,Math.cos(a)*13,2.6,Math.sin(a)*13,new T.Color(3.4,2,1))}
 box(60,5,.2,0,-1,-15,lin('#2b120c'));box(60,5,.2,0,-1,15,lin('#2b120c'));box(.2,5,60,-15,-1,0,lin('#2b120c'));box(.2,5,60,15,-1,0,lin('#2b120c'));
 const f=new T.Mesh(new T.CircleGeometry(14,40),new T.MeshBasicMaterial({color:lin('#0c6a41')}));f.rotation.x=-Math.PI/2;f.position.y=-1.4;e.add(f);sc.environment=new T.PMREMGenerator(R3).fromScene(e,.006).texture}
-const small=Math.min(innerWidth,innerHeight)<620,lamp=new T.SpotLight(0xfff0da,1.85,60,.6,.9,0);lamp.position.set(1,22,-1.6);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.radius=4;lamp.shadow.camera.near=15;lamp.shadow.camera.far=32;lamp.shadow.bias=-.0004;sc.add(lamp);
+const small=Math.min(innerWidth,innerHeight)<620,lamp=new T.SpotLight(0xfff0da,1.85,60,.6,.9,0);lamp.position.set(1,22,-1.6);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.radius=4;lamp.shadow.camera.near=15;lamp.shadow.camera.far=32;lamp.shadow.bias=-.0004;sc.add(lamp,new T.HemisphereLight(0xfff3e0,0x7a5638,.55));
 const add=(g,m,x,y,z,sh)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=!!sh;sc.add(o);return o};
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
-const I=HL+CU,J=HW+CU,cloth=tex(2048,1024,(g,w,h)=>{const X=x=>(x+I)/(2*I)*w,Z=z=>(z+J)/(2*J)*h,k=w/(2*I);g.fillStyle='#0a5936';g.fillRect(0,0,w,h);
+const I=HL+CU,J=HW+CU,cloth=tex(2048,1024,(g,w,h)=>{const X=x=>(x+I)/(2*I)*w,Z=z=>(z+J)/(2*J)*h,k=w/(2*I);g.fillStyle='#0f7a43';g.fillRect(0,0,w,h);
 // woven baize with a nap running up the table
 for(let i=0;i<150000;i++){g.fillStyle=i&1?'#ffffff0d':'#00000012';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,1)}
-for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h,q=g.createRadialGradient(x,y,0,x,y,160);q.addColorStop(0,i&1?'#ffffff08':'#0000000a');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(x-160,y-160,320,320)}
+for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h,q=g.createRadialGradient(x,y,0,x,y,160);q.addColorStop(0,i&1?'#ffffff04':'#00000006');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(x-160,y-160,320,320)}
 // three pools of lamplight, falling away towards the cushions
-g.globalCompositeOperation='multiply';{const q=g.createRadialGradient(w/2,h/2,h*.25,w/2,h/2,w*.6);q.addColorStop(0,'#ffffff');q.addColorStop(.6,'#cfd8d2');q.addColorStop(1,'#7f8c84');g.fillStyle=q;g.fillRect(0,0,w,h)}
+g.globalCompositeOperation='multiply';{const q=g.createRadialGradient(w/2,h/2,h*.25,w/2,h/2,w*.6);q.addColorStop(0,'#ffffff');q.addColorStop(.6,'#e9efe9');q.addColorStop(1,'#b4c2b8');g.fillStyle=q;g.fillRect(0,0,w,h)}
 g.globalCompositeOperation='screen';for(const x of[.2,.5,.8]){const q=g.createRadialGradient(x*w,h/2,0,x*w,h/2,h*.62);q.addColorStop(0,'#1d4a2c60');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,w,h)}
 g.globalCompositeOperation='source-over';g.strokeStyle='#f4f1e2b8';g.lineWidth=.045*k;g.beginPath();g.moveTo(X(BX),Z(-HW));g.lineTo(X(BX),Z(HW));g.stroke();g.beginPath();g.arc(X(BX),Z(0),DR*k,Math.PI/2,Math.PI*1.5);g.stroke();
 g.fillStyle='#06351fcc';for(const v in SPOT){g.beginPath();g.arc(X(SPOT[v][0]),Z(SPOT[v][1]),.055*k,0,7);g.fill()}});
-add(new T.PlaneGeometry(2*I,2*J),new T.MeshLambertMaterial({map:cloth,color:new T.Color(2.5,2.45,2.5)}),0,0,0).rotation.x=-Math.PI/2;
+add(new T.PlaneGeometry(2*I,2*J),new T.MeshLambertMaterial({map:cloth,color:new T.Color(1.75,1.62,1.5)}),0,0,0).rotation.x=-Math.PI/2;
 // flat shapes are drawn in x,z and turned to lie on the table; top is their height
-const slab=(shape,depth,bevel,mat,top)=>{const m=add(new T.ExtrudeGeometry(shape,{depth:depth-2*bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:4,curveSegments:28}),mat,0,top-bevel,0,1);m.rotation.x=Math.PI/2;return m};
-const cush=new T.MeshLambertMaterial({color:lin('#0c6440')}),poly=p=>{const s=new T.Shape();p.forEach((q,i)=>i?s.lineTo(...q):s.moveTo(...q));s.closePath();return s},bv=.05;
+const slab=(shape,depth,bevel,mat,top)=>{const m=add(new T.ExtrudeGeometry(shape,{depth:depth-2*bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,curveSegments:18}),mat,0,top-bevel,0,1);m.rotation.x=Math.PI/2;return m};
+const cush=new T.MeshLambertMaterial({color:lin('#158049')}),poly=p=>{const s=new T.Shape();p.forEach((q,i)=>i?s.lineTo(...q):s.moveTo(...q));s.closePath();return s},bv=.05;
 for(const s of[-1,1]){for(const x of[-1,1])slab(poly([[x*(JM+bv+.02),s*(HW+bv)],[x*(HL-JC-bv-.02),s*(HW+bv)],[x*(HL-JC+.12),s*(J+.02)],[x*(JM+bv),s*(J+.02)]]),.33,bv,cush,.33);
  slab(poly([[s*(HL+bv),-(HW-JC-bv-.02)],[s*(HL+bv),HW-JC-bv-.02],[s*(I+.02),HW-JC+.12],[s*(I+.02),-(HW-JC+.12)]]),.33,bv,cush,.33)}
 // each pocket is a hole cut into the frame: centre, radius and the arc that bites into the wood
@@ -144,28 +144,44 @@ const dark=new T.MeshStandardMaterial({color:lin('#120805'),roughness:.9,side:T.
 {const X=I+.56,Z=J+.56;for(const s of[-1,1]){add(new T.BoxGeometry(2*X+.035,.012,.035),brass,0,.422,s*Z);add(new T.BoxGeometry(.035,.012,2*Z),brass,s*X,.422,0)}}
 for(const q of HO){const len=q[4]-q[3];add(new T.CircleGeometry(q[2]-.05,44),hole,q[0],.008,q[1]).rotation.x=-PI/2;
  add(new T.CylinderGeometry(q[2]-.02,q[2]-.02,.42,40,1,true,PI/2-q[4],len),dark,q[0],.2,q[1]);
- const g=new T.Group(),m=new T.Mesh(new T.TorusGeometry(q[2]+.03,.055,10,44,len),brass);m.rotation.z=q[3];const pad=new T.Mesh(new T.TorusGeometry(q[2]-.035,.06,10,44,len),hide);pad.rotation.z=q[3];pad.position.z=.05;g.add(m,pad);g.rotation.x=PI/2;g.position.set(q[0],.42,q[1]);sc.add(g)}
-// the room: carpet, legs and lamps, seen from the player's side of the table
+ const g=new T.Group(),m=new T.Mesh(new T.TorusGeometry(q[2]+.03,.055,10,44,len),brass);m.rotation.z=q[3];const pad=new T.Mesh(new T.TorusGeometry(q[2]-.035,.06,10,44,len),hide);pad.rotation.z=q[3];pad.position.z=.05;g.add(m,pad);g.rotation.x=PI/2;g.position.set(q[0],.45,q[1]);sc.add(g)}
+// tan leather covers wrap each pocket, over the top and down the outside of the frame
+const tan=new T.MeshStandardMaterial({color:lin('#b3895a'),roughness:.55,envMapIntensity:.3});{const arc=(q,a,b)=>Array.from({length:17},(_,i)=>{const t=a+(b-a)*i/16;return[q[0]+Math.cos(t)*q[2],q[1]+Math.sin(t)*q[2]]}),k=.55,e=.06,w=.72,
+ round=Array.from({length:9},(_,i)=>{const t=i/8*PI/2;return[OX+e-k+Math.cos(t)*k,OZ+e-k+Math.sin(t)*k]}),corner=[[cx-w,OZ+e],[cx-w,J+.03],...arc([cx,cz,rc+.02],PI-t1,-PI/2+t1),[I+.03,cz-w],[OX+e,cz-w],...round];
+ for(const x of[-1,1])for(const z of[-1,1])slab(poly(corner.map(p=>[p[0]*x,p[1]*z])),1.06,.05,tan,.455);
+ const mid=[[w-.06,OZ+e],[w-.06,J+.03],...arc([0,HW+.26,rm+.02],t2,PI-t2),[.06-w,J+.03],[.06-w,OZ+e]];for(const z of[-1,1])slab(poly(mid.map(p=>[p[0],p[1]*z])),1.06,.05,tan,.455)}
+// the room: floor, legs and lamps, seen from the player's side of the table
 const room=new T.Group();sc.add(room);
 // floor and walls are painted small on purpose: soft focus keeps your eye on the table
 const glow=(g,x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
-const FL=-4.6,fade=[];{const RX=74,RZ=58,RH=26;
-const wall=tex(1024,448,(g,w,h)=>{const Y=y=>h-y*h;g.fillStyle='#2a0a16';g.fillRect(0,0,w,h);
- for(let x=0;x<w;x+=32)for(let y=0;y<h*.7;y+=32){g.fillStyle='#4a142a38';g.beginPath();g.ellipse(x+16+(y/32&1?16:0),y+16,6,11,0,0,7);g.fill()}
- g.fillStyle='#1d0b07';g.fillRect(0,Y(.3),w,h);for(let x=6;x<w;x+=85){g.fillStyle='#30130b';g.fillRect(x,Y(.275),73,h*.225);g.fillStyle='#1a0905';g.fillRect(x+8,Y(.25),57,h*.17);g.fillStyle='#38170d';g.fillRect(x+12,Y(.24),49,h*.15)}
- g.fillStyle='#7a5526';g.fillRect(0,Y(.305),w,3);g.fillStyle='#120604';g.fillRect(0,Y(.03),w,h);
- for(let i=0;i<4;i++){const x=w*(i+.5)/4;g.fillStyle='#8a6330';g.fillRect(x-62,Y(.62),124,h*.21);g.fillStyle='#160a08';g.fillRect(x-56,Y(.607),112,h*.184);const q=g.createLinearGradient(0,Y(.6),0,Y(.43));q.addColorStop(0,'#27303a');q.addColorStop(.55,'#5a4a34');q.addColorStop(1,'#1c2a1c');g.fillStyle=q;g.fillRect(x-49,Y(.595),98,h*.16)}
- g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const x=w*i/4;for(const s of[x,x+w]){glow(g,s,Y(.52),150,'#c8702c66');glow(g,s,Y(.55),46,'#ffc27a90');g.fillStyle='#ffe2b0';g.fillRect(s-6,Y(.575),12,22)}}
- g.globalCompositeOperation='multiply';const q=g.createLinearGradient(0,0,0,h*.55);q.addColorStop(0,'#0a0305');q.addColorStop(1,'#ffffff');g.fillStyle=q;g.fillRect(0,0,w,h*.55)});wall.wrapS=T.RepeatWrapping;
-const floor=tex(1024,1024,(g,w,h)=>{g.fillStyle='#1d0c07';g.fillRect(0,0,w,h);const L=64,K=16;for(let y=-L;y<h+L;y+=K)for(let x=-L;x<w+L;x+=L*2){for(const s of[0,1]){g.save();g.translate(x+(y/K%8)*K+s*L,y);g.rotate(s?-.785:.785);const c=22+Math.random()*16|0;g.fillStyle=`rgb(${c+16},${c*.62|0},${c*.36|0})`;g.fillRect(0,0,L-1,K-1);g.restore()}}
- // a deep red rug under the table
- const a=w*.17,b=h*.2;g.fillStyle='#3c0c1c';g.fillRect(a,b,w-2*a,h-2*b);g.strokeStyle='#8a6330';g.lineWidth=5;g.strokeRect(a+16,b+16,w-2*a-32,h-2*b-32);g.lineWidth=2;g.strokeRect(a+28,b+28,w-2*a-56,h-2*b-56);
- g.globalCompositeOperation='multiply';let q=g.createRadialGradient(w/2,h/2,w*.05,w/2,h/2,w*.6);q.addColorStop(0,'#1a1210');q.addColorStop(.26,'#5a4a44');q.addColorStop(.5,'#e8dcd0');q.addColorStop(1,'#4a3a34');g.fillStyle=q;g.fillRect(0,0,w,h)});
-const mat=(m,o={})=>{const q=new T.MeshBasicMaterial({map:m,toneMapped:false,...o});fade.push(q);return q};
-const p=new T.Mesh(new T.PlaneGeometry(RX,RZ),mat(floor));p.rotation.x=-Math.PI/2;p.position.y=FL;room.add(p);
-for(const[w,x,z,ry]of[[RX,0,-RZ/2,0],[RX,0,RZ/2,Math.PI],[RZ,-RX/2,0,Math.PI/2],[RZ,RX/2,0,-Math.PI/2]]){const m=new T.Mesh(new T.PlaneGeometry(w,RH),mat(wall));m.position.set(x,FL+RH/2,z);m.rotation.y=ry;room.add(m)}
-const body=new T.Mesh(new T.BoxGeometry(HL*2+1.6,.8,HW*2+1.6),wood);body.position.y=-.85;room.add(body);
-for(const x of[-1,-.34,.34,1])for(const z of[-1,1]){const l=new T.Mesh(new T.CylinderGeometry(.42,.24,3.6,20),wood);l.position.set(x*(HL-.4),-2.9,z*(HW-.3));room.add(l)}}
+const FL=-5,fade=[];{const RX=74,RZ=58,RH=24,cg=(h,k)=>{const c=new T.Color(h);c.multiplyScalar(k);return c.convertSRGBToLinear()};
+const wall=tex(1024,384,(g,w,h)=>{const Y=y=>h-y*h;let q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#2a1a18');q.addColorStop(1,'#59382a');g.fillStyle=q;g.fillRect(0,0,w,h);
+ // slatted timber between tall windows with the town lit up outside
+ for(let x=0;x<w;x+=8){g.fillStyle=x/8&1?'#6d4430':'#4a2c20';g.fillRect(x,Y(.8),7,h*.8)}
+ for(let i=0;i<4;i++){const x=w*(i+.5)/4,W=150,y0=Y(.74),H=h*.56;g.fillStyle='#1d1210';g.fillRect(x-W/2-7,y0-7,W+14,H+14);q=g.createLinearGradient(0,y0,0,y0+H);q.addColorStop(0,'#2b2440');q.addColorStop(.6,'#7a4658');q.addColorStop(1,'#d98a5c');g.fillStyle=q;g.fillRect(x-W/2,y0,W,H);
+  g.save();g.beginPath();g.rect(x-W/2,y0,W,H);g.clip();for(let j=0;j<9;j++){const bw=14+Math.random()*22,bh=H*(.2+Math.random()*.4);g.fillStyle=`rgb(${48+j*3},${32+j*2},52)`;g.fillRect(x-W/2+j*17,y0+H-bh,bw,bh)}
+  g.globalCompositeOperation='lighter';for(let j=0;j<46;j++)glow(g,x-W/2+Math.random()*W,y0+H*(.35+Math.random()*.65),3+Math.random()*9,['#ffcf8a99','#ff9f6a88','#fff0c899'][j%3]);g.restore();
+  g.fillStyle='#1d1210';g.fillRect(x-2,y0,4,H);g.fillRect(x-W/2,y0+H*.3,W,4)}
+ g.fillStyle='#2b1a14';g.fillRect(0,Y(.05),w,h*.05);g.globalCompositeOperation='lighter';for(let i=0;i<=4;i++){const x=w*i/4;glow(g,x,Y(.5),110,'#e08a3c70');glow(g,x,Y(.55),34,'#ffd08cc0');g.fillStyle='#ffe9c0';g.fillRect(x-5,Y(.6),10,h*.09)}});
+const plank=tex(1024,1024,(g,w,h)=>{const n=8,H=h/n;for(let j=0;j<n;j++){let x=-Math.random()*400;while(x<w){const L=380+Math.random()*260,c=Math.random();g.fillStyle=`rgb(${168+c*28|0},${124+c*24|0},${84+c*20|0})`;g.fillRect(x,j*H,L,H);for(let i=0;i<16;i++){g.strokeStyle=i%2?'#5a341818':'#fff0d014';g.lineWidth=1+Math.random()*2;const y=j*H+Math.random()*H;g.beginPath();g.moveTo(x,y);g.lineTo(x+L,y+Math.random()*8-4);g.stroke()}g.fillStyle='#4a2c1890';g.fillRect(x,j*H,2.5,H);x+=L}g.fillStyle='#4a2c1890';g.fillRect(0,j*H,w,2.5)}});plank.wrapS=plank.wrapT=T.RepeatWrapping;plank.repeat.set(RX/14,RZ/14);
+// light pool and the shadow under the table, laid over the planks in the same pass
+const shade=tex(512,400,(g,w,h)=>{let q=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.5);q.addColorStop(0,'#fff3e2');q.addColorStop(.5,'#d9bfa4');q.addColorStop(1,'#6e5444');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='#0a050412';for(let i=0;i<34;i++){const x=(HL+4.2-i*.16)/RX*w,y=(HW+4.2-i*.16)/RZ*h,k=18;g.beginPath();g.moveTo(w/2-x+k,h/2-y);g.lineTo(w/2+x-k,h/2-y);g.quadraticCurveTo(w/2+x,h/2-y,w/2+x,h/2-y+k);g.lineTo(w/2+x,h/2+y-k);g.quadraticCurveTo(w/2+x,h/2+y,w/2+x-k,h/2+y);g.lineTo(w/2-x+k,h/2+y);g.quadraticCurveTo(w/2-x,h/2+y,w/2-x,h/2+y-k);g.lineTo(w/2-x,h/2-y+k);g.quadraticCurveTo(w/2-x,h/2-y,w/2-x+k,h/2-y);g.fill()}});
+{const f=new T.PlaneGeometry(RX,RZ);f.setAttribute('uv2',f.attributes.uv);const p=new T.Mesh(f,new T.MeshBasicMaterial({map:plank,lightMap:shade,lightMapIntensity:1,toneMapped:false}));p.rotation.x=-Math.PI/2;p.position.y=FL;room.add(p)}
+for(const[w,x,z,ry]of[[RX,0,-RZ/2,0],[RX,0,RZ/2,Math.PI],[RZ,-RX/2,0,Math.PI/2],[RZ,RX/2,0,-Math.PI/2]]){const m=new T.Mesh(new T.PlaneGeometry(w,RH),new T.MeshBasicMaterial({map:wall,toneMapped:false}));m.position.set(x,FL+RH/2,z);m.rotation.y=ry;room.add(m)}
+// sofas, tables and pillars as one mesh, shaded by hand from above
+{const V=[],K=[],N=[];const box=(x,y,z,w,h,d,c)=>{const b=new T.BoxGeometry(w,h,d).toNonIndexed(),p=b.attributes.position,m=b.attributes.normal;for(let i=0;i<p.count;i++){V.push(p.getX(i)+x,p.getY(i)+y+FL,p.getZ(i)+z);const k=(m.getY(i)>.5?1.35:m.getY(i)<-.5?.3:Math.abs(m.getX(i))>.5?.72:.9)*(p.getY(i)>0?1:.62),q=cg(c,k);K.push(q.r,q.g,q.b)}b.dispose()};
+ const sofa=(x,z,L,side,c)=>{const o=side?(a,y,b,w,h,d,k)=>box(x+b*side,y,z+a,d,h,w,k):(a,y,b,w,h,d,k)=>box(x+a,y,z+b*Math.sign(z)*1,w,h,d,k);o(0,1,0,L,1.6,4.4,c);o(0,2.6,1.9,L,2.6,1.1,c);for(const e of[-1,1])o(e*(L/2-.5),1.9,0,1.1,1.6,4.4,c);for(let i=0,n=Math.round(L/3.6);i<n;i++)o((i-(n-1)/2)*(L-2.4)/n,2,-.3,(L-2.6)/n-.12,.55,3.4,c)};
+ const red='#8e3b34',tanC='#a8764a',dk='#4a2e22';
+ for(const x of[-20,0,20])for(const z of[-1,1])sofa(x,z*22.5,11,0,x?red:tanC);for(const z of[-10,10])for(const x of[-1,1])sofa(x*30,z,10,x,z>0?red:tanC);
+ for(const x of[-10,10])for(const z of[-1,1]){box(x,1.7,z*22.5,3,.3,3,dk);box(x,.8,z*22.5,.7,1.6,.7,dk);box(x,2.35,z*22.5,.5,1,.5,'#ffd9a0')}
+ for(const x of[-1,1])for(const z of[-1,1]){box(x*28,12,z*21.5,3.2,24,3.2,'#6b4636');box(x*28,1,z*21.5,3.8,2,3.8,dk)}
+ const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(V,3));f.setAttribute('color',new T.Float32BufferAttribute(K,3));room.add(new T.Mesh(f,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})))}
+// under the frame: a deep apron with a carved band and mouldings, on eight turned legs
+const carve=tex(256,64,(g,w,h)=>{g.fillStyle='#3a1409';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){const q=g.createRadialGradient(x+13,h*.36,1,x+16,h/2,17);q.addColorStop(0,'#b46a3e');q.addColorStop(.7,'#5a2210');q.addColorStop(1,'#210a04');g.fillStyle=q;g.beginPath();g.ellipse(x+16,h/2,13,24,0,0,7);g.fill()}});carve.wrapS=T.RepeatWrapping;carve.repeat.set(26,1);
+const band=(w,h,d,y,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.y=y;room.add(o)};
+band(2*OX-.5,.62,2*OZ-.5,-.78,new T.MeshLambertMaterial({map:carve,color:new T.Color(1.7,1.6,1.5)}));band(2*OX-.2,.16,2*OZ-.2,-.52,wood);band(2*OX-.3,.2,2*OZ-.3,-1.16,wood);
+const prof=[[.3,-5],[.62,-5],[.66,-4.75],[.5,-4.55],[.42,-4.4],[.55,-4.1],[.74,-3.6],[.78,-3.2],[.66,-2.8],[.44,-2.5],[.4,-2.38],[.62,-2.3],[.64,-2.14],[.46,-2.05],[.7,-1.8],[.76,-1.5],[.76,-1.2]].map(q=>new T.Vector2(...q)),leg=new T.LatheGeometry(prof,22),legM=new T.MeshLambertMaterial({color:lin('#451a0c')});
+for(const x of[-1,-.34,.34,1])for(const z of[-1,1]){const l=new T.Mesh(leg,legM);l.position.set(x*(OX-1.1),0,z*(OZ-1.1));room.add(l)}}
 const lamps=new T.Group(),beams=[];sc.add(lamps);const shadeM=new T.MeshStandardMaterial({color:lin('#0b4a30'),roughness:.2,side:T.DoubleSide,transparent:true}),glowM=new T.MeshBasicMaterial({color:0xfff0cc,transparent:true,toneMapped:false}),rodM=new T.MeshStandardMaterial({color:lin('#d9a441'),metalness:1,roughness:.25,transparent:true});
 // light in the air under each lamp: strongest at the shade, soft at the edges
 const beamM=new T.ShaderMaterial({uniforms:{k:{value:0}},vertexShader:'varying vec3 n,v;varying float h;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);h=uv.y;gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,v;varying float h;uniform float k;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),3.);gl_FragColor=vec4(vec3(1.,.88,.68)*e*h*h*k,1.);}',blending:T.AdditiveBlending,transparent:true,depthWrite:false,side:T.DoubleSide});
@@ -174,7 +190,7 @@ for(const x of[-6,0,6]){const put=(g,m,y)=>{const o=new T.Mesh(g,m);o.position.s
 const rail=new T.Mesh(new T.CylinderGeometry(.05,.05,14,12),rodM);rail.rotation.z=Math.PI/2;rail.position.y=9.6;lamps.add(rail)}
 // soft contact shadows, so the balls sit on the cloth
 const blob=tex(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,4,64,64,62);q.addColorStop(0,'#000000d8');q.addColorStop(.35,'#00000080');q.addColorStop(1,'#00000000');g.fillStyle=q;g.fillRect(0,0,w,h)}),blobM=new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,toneMapped:false});
-const geo=new T.SphereGeometry(R,40,28);for(const b of B){b.m=add(geo,new T.MeshStandardMaterial({color:lin(COL[b.v]),roughness:.07,envMapIntensity:b.v===7?1:1.15}),0,R,0,1);b.h=new T.Mesh(new T.PlaneGeometry(R*3.3,R*3.3),blobM);b.h.rotation.x=-Math.PI/2;b.h.position.y=.014;sc.add(b.h)}
+const geo=new T.SphereGeometry(R,30,20);for(const b of B){b.m=add(geo,new T.MeshStandardMaterial({color:lin(COL[b.v]),roughness:.07,envMapIntensity:b.v===7?1:1.15}),0,R,0,1);b.h=new T.Mesh(new T.PlaneGeometry(R*3.3,R*3.3),blobM);b.h.rotation.x=-Math.PI/2;b.h.position.y=.014;sc.add(b.h)}
 // red dots on the white, so you can see it slide, roll and spin
 const dots=tex(512,256,(g,w,h)=>{g.fillStyle=COL[0];g.fillRect(0,0,w,h);g.fillStyle='#c81a30';for(let i=0;i<4;i++){g.beginPath();g.arc(w*(i+.5)/4,h/2,13,0,7);g.fill()}g.fillRect(0,0,w,13);g.fillRect(0,h-13,w,13)});
 cue.m.material.color.set(0xffffff);cue.m.material.map=dots;
@@ -202,14 +218,14 @@ let sharp=SHARP[0],rich=gfx===1;const fit=force=>{const st=$('stage'),w=st.clien
  const at=(x,y,z)=>v.set(x,y,z).project(cam);let f=0,hi=0,lo=0;
  for(let up=1.2;up>.8;up-=.02){pos.set(0,Math.sin(up)*D,Math.cos(up)*D);cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateMatrixWorld();f=W/at(X,.42,-Z).x;hi=at(0,.42,-Z+.12).y;lo=at(0,.33,HW+.2).y;if((hi-lo)*f/2<=room)break}
  f=Math.min(f*.965,room/((hi-lo)/2));
- top={pos,at:new T.Vector3(),fov:2*Math.atan(Math.tan(13*Math.PI/180)*H/f)*180/Math.PI,sx:Math.max(0,W-$('pow').offsetLeft-44)*.9,sy:H/2-room/2-(hi+lo)/4*f,px:0,py:bar*.5+H*.04};if(C.m<0)C.m=-1;kick()};
+ top={pos,at:new T.Vector3(),fov:2*Math.atan(Math.tan(13*Math.PI/180)*H/f)*180/Math.PI,sx:Math.max(0,W-$('pow').offsetLeft-44)*.9,sy:H/2-room/2-(hi+lo)/4*f,px:0,py:bar*.5+H*.02};if(C.m<0)C.m=-1;kick()};
 // C is the smoothed camera: m blends from overhead (0) to behind the cue (1), w pulls back while balls run
-const E={k:0,x:0,z:0,y:0,p:.4,d:6,r:5},C={m:-1,x:0,z:0,a:0,e:.35,w:0},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const E={k:0,x:0,z:0,y:0,p:.4,d:6,r:5},C={q:1,m:-1,x:0,z:0,a:0,e:.35,w:0},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const film=(d,o)=>{if(!top)return false;const snap=C.m<0||calm,k=(v,rate)=>snap?1:1-Math.exp(-d*rate),turn=wrap(o.a-C.a);
  let far=0;const go=(n,to,rate)=>{const x=(to-C[n])*k(0,rate);far=Math.max(far,Math.abs(to-C[n]-x));C[n]+=x};
- go('m',o.m,4.5);go('x',o.x,o.fast?30:4.5);go('z',o.z,o.fast?30:4.5);go('e',o.e,14);go('w',o.w,3);const t=turn*k(0,o.fast?22:4.5);far=Math.max(far,Math.abs(turn-t));C.a=wrap(C.a+t);
- const s=C.m*C.m*(3-2*C.m),dx=Math.cos(C.a),dz=Math.sin(C.a),q=W/H,back=3.5+C.w*2.2+C.e*1.5,h=.62+C.e*5.2+C.w*2.2,ah=3.4+C.w*2-C.e*.6,pf=Math.max(34,Math.min(66,2*Math.atan(.62/q)*180/Math.PI));
- const P=new T.Vector3(C.x-dx*back,R+h,C.z-dz*back),A=new T.Vector3(C.x+dx*ah,-.1,C.z+dz*ah);P.lerpVectors(top.pos,P,s);A.lerpVectors(top.at,A,s);
+ go('m',o.m,4.5);go('x',o.x,o.fast?30:4.5);go('z',o.z,o.fast?30:4.5);go('e',o.e,14);go('w',o.w,3);go('q',zoom,12);const t=turn*k(0,o.fast?22:4.5);far=Math.max(far,Math.abs(turn-t));C.a=wrap(C.a+t);
+ const s=C.m*C.m*(3-2*C.m),dx=Math.cos(C.a),dz=Math.sin(C.a),q=W/H,rise=.17+C.e*.95+C.w*.1,far0=(5.9+C.e*7.5)*C.q+C.w*2.6,back=Math.cos(rise)*far0,h=Math.sin(rise)*far0,ah=1.1+C.q*.9,pf=Math.max(36,Math.min(66,2*Math.atan(.7/q)*180/Math.PI));
+ const P=new T.Vector3(C.x-dx*back,0,C.z-dz*back),A=new T.Vector3(C.x+dx*ah,R,C.z+dz*ah);P.y=Math.max(R+h,Math.abs(P.x)>HL||Math.abs(P.z)>HW?1.05:.4);P.lerpVectors(top.pos,P,s);A.lerpVectors(top.at,A,s);
  let fov=top.fov+(pf-top.fov)*s,ox=top.sx+(top.px-top.sx)*s,oy=top.sy+(top.py-top.sy)*s;
  // walking round the table
  const see=(n,to,rate)=>{const x=(to-E[n])*k(0,rate);far=Math.max(far,Math.abs(to-E[n]-x));E[n]+=x};see('k',eye.on?1:0,E.r);if(eye.on){for(const n of['x','z','p','d'])see(n,eye[n],12);const y=wrap(eye.y-E.y)*k(0,14);far=Math.max(far,Math.abs(wrap(eye.y-E.y)-y));E.y=wrap(E.y+y)}else if(E.k<.03)E.r=5;
@@ -292,9 +308,9 @@ const paint=()=>{['p1','p2'].forEach((id,i)=>{const e=$(id);e.classList.toggle('
  $('brk').textContent=S.phase==='red'?'On red':S.phase==='colour'?'Any colour':`On ${NAME[S.next]}`;$('frs').textContent=`${S.frames[0]} - ${S.frames[1]}`;
  const vis=S.vis||[];$('vis').innerHTML=vis.slice(-9).map(v=>`<i style="--c:${COL[v]}"></i>`).join('');$('vt').textContent=S.brk?`Break ${S.brk}`:'This visit';
  const pts=remaining(),lead=S.score[0]-S.score[1];$('left').innerHTML=`<span>${pts}</span><small>${pts===1?'point':'points'} left</small>`;$('bar').setAttribute('aria-label',`${S.names[0]} ${S.score[0]}, ${S.names[1]} ${S.score[1]}. ${lead?S.names[lead>0?0:1]+' leads by '+Math.abs(lead):'Level'}`);
- $('cam').hidden=S.over||!view;$('cam').textContent=vw(S.turn)?'Overhead':'Behind cue';const off=live||S.over||!mine();$('cam').disabled=live||S.over;$('look').hidden=!view;$('pow').setAttribute('aria-disabled',off);$('spin').disabled=off};
+ $('cam').hidden=S.over||!view;$('cam').lastElementChild.textContent=vw(S.turn)?'Top view':'Cue view';const off=live||S.over||!mine();$('cam').disabled=live||S.over;$('look').hidden=!view;$('pow').setAttribute('aria-disabled',off);$('spin').disabled=off};
 const remaining=()=>S.phase==='clear'?[2,3,4,5,6,7].filter(v=>v>=S.next).reduce((a,b)=>a+b,0):redsLeft()*8+27+(S.phase==='colour'?7:0);
-const setEye=o=>{if(o&&!eye.on&&view){const f=view.from(),low=f.m>.5;Object.assign(eye,low?{y:f.a,p:.3+tiltUp*.6,d:4.6,x:cue.x,z:cue.z}:{y:-Math.PI/2,p:1.05,d:17,x:0,z:0})}eye.on=!!o&&!!view;$('look').setAttribute('aria-pressed',eye.on);$('look').textContent=eye.on?'Back to cue':'Look around';$('tip').hidden=!eye.on;$('say').hidden=eye.on;kick()};
+const setEye=o=>{if(o&&!eye.on&&view){const f=view.from(),low=f.m>.5;Object.assign(eye,low?{y:f.a,p:.3+tiltUp*.6,d:4.6,x:cue.x,z:cue.z}:{y:-Math.PI/2,p:1.05,d:17,x:0,z:0})}eye.on=!!o&&!!view;$('look').setAttribute('aria-pressed',eye.on);$('look').lastElementChild.textContent=eye.on?'Back to cue':'Look';$('tip').hidden=!eye.on;$('say').hidden=eye.on;kick()};
 const setSpin=(s,e=0)=>{const l=Math.max(1,Math.sqrt(s*s+e*e));s/=l;e/=l;spin=Math.abs(s)<.1?0:s;side=Math.abs(e)<.1?0:e;$('spin').firstElementChild.style.transform=`translate(${side*19}px,${-spin*19}px)`;$('ball').firstElementChild.style.transform=`translate(${side*38}px,${-spin*38}px)`};
 const openSpin=o=>{$('spinbox').hidden=!o;$('spin').setAttribute('aria-expanded',o)};
 let tt=0;const toast=(big,sub)=>{const e=$('toast');e.textContent='';const b=document.createElement('b');b.textContent=big;e.append(b);if(sub)e.append(sub);e.classList.add('go');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('go'),1900)};
@@ -345,27 +361,28 @@ const gfxText=()=>$('gfx').textContent=`Graphics: ${gfx?'best':'smooth'}`,AIM=[.
 if(view){
 const px=(e,b)=>{const p=view.screen(b.x,b.z),q=L(e);return Math.hypot(p[0]-q[0],p[1]-q[1])},fingers=new Map();let lk=null;
 const clampEye=()=>{eye.p=Math.max(.04,Math.min(1.48,eye.p));eye.d=Math.max(1.3,Math.min(21,eye.d));eye.x=Math.max(-HL,Math.min(HL,eye.x));eye.z=Math.max(-HW,Math.min(HW,eye.z))};
+const zoomTo=v=>{zoom=Math.max(.5,Math.min(1.7,v));kick()};
 const spread=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
 const nearest=(e,list,min)=>{const b=list.map(b=>[px(e,b),b]).sort((a,b)=>a[0]-b[0])[0];return b&&b[0]<Math.max(view.size(b[1].x,b[1].z)*1.4,min)?b[1]:null};
 cv.addEventListener('pointerdown',e=>{openSpin(false);if(e.button>0||!S)return;wake();try{cv.setPointerCapture(e.pointerId)}catch{}const q=L(e);if(e.isPrimary)fingers.clear();fingers.set(e.pointerId,q);
  // two fingers, or any finger while it is not your shot, walk round the table
- if(fingers.size===2){g=null;if(!eye.on)setEye(true);lk={two:spread(),far:true};return}
+ if(fingers.size===2){g=null;const near=!eye.on&&can()&&vw(S.turn);if(!eye.on&&!near)setEye(true);lk={two:spread(),far:true,near};return}
  if(fingers.size>2)return;if(eye.on||!can()){lk={x:q[0],y:q[1],sx:q[0],sy:q[1],far:false};return}
  const p=view.at(e);g={id:e.pointerId,x:q[0],y:q[1],lx:q[0],ly:q[1],t:e.timeStamp,a:p?Math.atan2(p.z-cue.z,p.x-cue.x):0,move:S.hand&&px(e,cue)<Math.max(view.size(cue.x,cue.z)*1.6,40),ox:p?cue.x-p.x:0,oz:p?cue.z-p.z:0,from:{x:cue.x,z:cue.z,a:ang},far:false}});
 cv.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;const q=L(e);fingers.set(e.pointerId,q);
- if(lk){if(lk.two){if(fingers.size<2)return;const n=spread(),o=lk.two,k=eye.d*.0016,c=Math.cos(eye.y),s=Math.sin(eye.y),mx=n.x-o.x,my=n.y-o.y;eye.d*=o.d/n.d;eye.x+=(s*mx+c*my)*k;eye.z+=(-c*mx+s*my)*k;lk.two=n}
+ if(lk){if(lk.two){if(fingers.size<2)return;const n=spread(),o=lk.two;if(lk.near){zoomTo(zoom*o.d/n.d);tiltUp=Math.max(0,Math.min(1,tiltUp+(n.y-o.y)*.003));lk.two=n;return}const k=eye.d*.0016,c=Math.cos(eye.y),s=Math.sin(eye.y),mx=n.x-o.x,my=n.y-o.y;eye.d*=o.d/n.d;eye.x+=(s*mx+c*my)*k;eye.z+=(-c*mx+s*my)*k;lk.two=n}
   else{if(Math.hypot(q[0]-lk.sx,q[1]-lk.sy)>7)lk.far=true;if(!lk.far)return;if(!eye.on)setEye(true);eye.y=wrap(eye.y+(q[0]-lk.x)*.0065);eye.p+=(q[1]-lk.y)*.0055;lk.x=q[0];lk.y=q[1]}clampEye();kick();return}
  if(!g||e.pointerId!==g.id||!can())return;if(Math.hypot(q[0]-g.x,q[1]-g.y)>7)g.far=true;if(!g.far)return;const p=view.at(e);
  if(g.move){if(p){const[x,z]=inD(p.x+g.ox,p.z+g.oz);if(freeAt(x,z,cue)){cue.x=x;cue.z=z}}}
  else if(vw(S.turn)){const dx=q[0]-g.lx;ang=wrap(ang+dx*(.0005+.0036*pace(e,dx))*AIM[aimSp]);tiltUp=Math.max(0,Math.min(1,tiltUp+(q[1]-g.ly)*.004))}
  else if(p){const a=Math.atan2(p.z-cue.z,p.x-cue.x);if(Math.hypot(p.x-cue.x,p.z-cue.z)>R)ang+=wrap(a-g.a)*(.3+.7*pace(e,Math.hypot(q[0]-g.lx,q[1]-g.ly)))*Math.min(1,AIM[aimSp]);g.a=a}
  g.lx=q[0];g.ly=q[1];g.t=e.timeStamp;kick()});
-const lift=e=>{fingers.delete(e.pointerId);if(!lk)return false;if(lk.two){const q=[...fingers.values()][0];lk=q?{x:q[0],y:q[1],sx:q[0],sy:q[1],far:true}:null}
+const lift=e=>{fingers.delete(e.pointerId);if(!lk)return false;if(lk.two){const q=[...fingers.values()][0];lk=q&&eye.on?{x:q[0],y:q[1],sx:q[0],sy:q[1],far:true}:null}
  else{if(!lk.far&&eye.on&&e.type==='pointerup'){const b=nearest(e,B.filter(b=>b.on),30);if(b){eye.x=b.x;eye.z=b.z;eye.d=Math.min(eye.d,5);kick()}}lk=null}return true};
 cv.addEventListener('pointerup',e=>{if(lift(e)||!g||e.pointerId!==g.id)return;if(!g.far&&!g.move&&can()){const q=nearest(e,B.filter(b=>b!==cue&&b.on),22)||view.at(e);if(q&&Math.hypot(q.x-cue.x,q.z-cue.z)>R)ang=Math.atan2(q.z-cue.z,q.x-cue.x)}
  if(g.move)save();g=null;kick()});
 cv.addEventListener('pointercancel',e=>{lift(e);g=null});
-cv.addEventListener('wheel',e=>{if(!S)return;e.preventDefault();if(!eye.on)setEye(true);eye.d*=Math.exp(e.deltaY*.0012);clampEye();kick()},{passive:false});
+cv.addEventListener('wheel',e=>{if(!S)return;e.preventDefault();if(!eye.on&&can()&&vw(S.turn)){zoomTo(zoom*Math.exp(e.deltaY*.0012));return}if(!eye.on)setEye(true);eye.d*=Math.exp(e.deltaY*.0012);clampEye();kick()},{passive:false});
 $('look').onclick=()=>{if(S)setEye(!eye.on)};
 }else $('say').textContent='This browser cannot draw the 3D table. Try Chrome, Edge or Safari with graphics acceleration on.';
 {const p=$('pow');let id=null,y0=0;
