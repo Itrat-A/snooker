@@ -182,7 +182,7 @@ for(const[w,x,z,ry]of[[RX,0,-RZ/2,0],[RX,0,RZ/2,Math.PI],[RZ,-RX/2,0,Math.PI/2],
  const put=(b,x,y,z,c,lit=1)=>{b=b.index?b.toNonIndexed():b;b.computeVertexNormals();const p=b.attributes.position,m=b.attributes.normal;for(let i=0;i<p.count;i++){V.push(p.getX(i)+x,p.getY(i)+y+FL,p.getZ(i)+z);const q=cg(c,lit>1?1:.72+.5*m.getY(i)+.12*m.getX(i));K.push(q.r,q.g,q.b)}b.dispose()};
  // potted plants in the corners, paper lanterns, two televisions and a dartboard
  for(const x of[-1,1])for(const z of[-1,1]){const X=x*32.5,Z=z*17;put(new T.CylinderGeometry(1.5,1.1,2.6,12),X,1.3,Z,'#c9694a');for(let i=0;i<9;i++){const a=i*2.4,h=3.4+(i%3)*1.5,w=1.5-(i%3)*.3;put(new T.IcosahedronGeometry(w,1),X+Math.cos(a)*1.3,h,Z+Math.sin(a)*1.3,i&1?'#4f8f4a':'#3b7540')}}
- for(const[x,z]of[[-24,-17],[24,-17],[-24,17],[24,17]]){put(new T.CylinderGeometry(1.1,1.1,2.4,10),x,14,z,'#ffd98f',2);put(new T.CylinderGeometry(.06,.06,8,5),x,19,z,'#2a1a14')}
+ for(const[x,z]of[[-33,-25],[33,-25],[-33,25],[33,25]]){put(new T.CylinderGeometry(1.1,1.1,2.4,10),x,14,z,'#ffd98f',2);put(new T.CylinderGeometry(.06,.06,8,5),x,19,z,'#2a1a14')}
  for(const x of[-1,1]){box(x*36.6,11.5,0,.5,5.4,9.4,'#16181f');box(x*36.3,11.5,0,.3,4.6,8.6,'#2f8f5a');box(x*36.1,12.2,-1.5,.2,.5,3,'#f3f4f6');box(x*36.1,11,1.6,.2,.5,2,'#d8173f')}
  for(const[r,c]of[[2,'#1b1b1f'],[1.6,'#efe4c8'],[1.15,'#c92a3b'],[.75,'#efe4c8'],[.3,'#1e8a4c']])put(new T.CylinderGeometry(r,r,.3,20).rotateX(Math.PI/2),18.5,11,-28.7+(2-r)*.12,c);
  const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(V,3));f.setAttribute('color',new T.Float32BufferAttribute(K,3));room.add(new T.Mesh(f,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})))}
@@ -227,18 +227,17 @@ const look=(aiming,pull,full)=>{stick.visible=aiming;for(const o of[L1,L2,L3,rin
  if(hit){const ox=(hit.x-gx)/(2*R),oz=(hit.z-gz)/(2*R),cs=dx*ox+dz*oz;line(L2,hit.x+ox*R,hit.z+oz*R,Math.atan2(oz,ox),.5+2.6*cs);const px=dx-cs*ox,pz=dz-cs*oz,pl=Math.hypot(px,pz);if(pl>.08)line(L3,gx+px/pl*R,gz+pz/pl*R,Math.atan2(pz,px),1.5*pl)}};
 let W=0,H=0,top=null;
 let sharp=SHARP[0],rich=gfx===1;const fit=force=>{const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h||(w===W&&h===H&&!force))return;W=w;H=h;const dpr=rich?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,sharp,Math.sqrt(1.15e6*(sharp/SHARP[0])**2/(W*H)));R3.setPixelRatio(dpr);R3.setSize(W,H,false);if(rich)post.size(Math.round(W*dpr),Math.round(H*dpr));
- // Overhead fills the screen: the wood reaches both side edges, and the camera leans until the height fits too.
- const bar=$('bar').offsetHeight,X=HL+CU+.8,Z=HW+CU+.8,D=80,pos=new T.Vector3(),v=new T.Vector3(),room=H-bar;cam.clearViewOffset();cam.fov=26;cam.aspect=1;cam.near=1;cam.updateProjectionMatrix();
- const at=(x,y,z)=>v.set(x,y,z).project(cam);let f=0,hi=0,lo=0;
- for(let up=1.2;up>.8;up-=.02){pos.set(0,Math.sin(up)*D,Math.cos(up)*D);cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateMatrixWorld();f=W/at(X,.42,-Z).x;hi=at(0,.42,-Z+.12).y;lo=at(0,.33,HW+.2).y;if((hi-lo)*f/2<=room)break}
- f=Math.min(f*.965,room/((hi-lo)/2));
- top={pos,at:new T.Vector3(),fov:2*Math.atan(Math.tan(13*Math.PI/180)*H/f)*180/Math.PI,sx:Math.max(0,W-$('pow').offsetLeft-44)*.9,sy:H/2-room/2-(hi+lo)/4*f,px:0,py:bar*.5+H*.02};if(C.m<0)C.m=-1;kick()};
+ // Top view: the whole table, frame and all, inside the space that the side controls and the scoreboard leave free.
+ const bar=$('bar').offsetHeight,hd=$('menu').parentElement,x0=hd.offsetLeft+hd.offsetWidth+8,x1=$('pow').offsetLeft-8,y0=5,y1=H-bar-3,iw=x1-x0,ih=y1-y0,D=40,pos=new T.Vector3(),v=new T.Vector3();cam.clearViewOffset();cam.fov=26;cam.aspect=1;cam.near=1;cam.updateProjectionMatrix();
+ let f=0,hi=0,lo=0,best=1;const see=up=>{pos.set(0,Math.sin(up)*D,Math.cos(up)*D);cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateMatrixWorld();let w=0,a=-9,b=9;for(const x of[-1,1])for(const z of[-1,1])for(const y of[.47,-1.26]){v.set(x*(OX+.07),y,z*(OZ+.07)).project(cam);w=Math.max(w,Math.abs(v.x));a=Math.max(a,v.y);b=Math.min(b,v.y)}hi=a;lo=b;return Math.min(iw/w,ih/((a-b)/2))};
+ for(let up=.72;up<1.3;up+=.02){const k=see(up);if(k>f){f=k;best=up}}f=see(best);
+ top={pos:pos.clone(),at:new T.Vector3(),fov:2*Math.atan(Math.tan(13*Math.PI/180)*H/f)*180/Math.PI,sx:W/2-(x0+x1)/2,sy:H/2-(y0+ih/2)-(hi+lo)/4*f,px:W/2-(x0+x1)/2,py:bar*.5};if(C.m<0)C.m=-1;kick()};
 // C is the smoothed camera: m blends from overhead (0) to behind the cue (1), w pulls back while balls run
 const E={k:0,x:0,z:0,y:0,p:.4,d:6,r:5},C={q:1,m:-1,x:0,z:0,a:0,e:.35,w:0},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const film=(d,o)=>{if(!top)return false;const snap=C.m<0||calm,k=(v,rate)=>snap?1:1-Math.exp(-d*rate),turn=wrap(o.a-C.a);
  let far=0;const go=(n,to,rate)=>{const x=(to-C[n])*k(0,rate);far=Math.max(far,Math.abs(to-C[n]-x));C[n]+=x};
  go('m',o.m,4.5);go('x',o.x,o.fast?34:5);go('z',o.z,o.fast?34:5);go('e',o.e,14);go('w',o.w,3);go('q',zoom,12);const t=turn*k(0,o.fast?34:5.5);far=Math.max(far,Math.abs(turn-t));C.a=wrap(C.a+t);
- const s=C.m*C.m*(3-2*C.m),dx=Math.cos(C.a),dz=Math.sin(C.a),q=W/H,rise=.17+C.e*.95+C.w*.1,far0=(5.9+C.e*7.5)*C.q+C.w*2.6,back=Math.cos(rise)*far0,h=Math.sin(rise)*far0,ah=1.1+C.q*.9,pf=Math.max(36,Math.min(66,2*Math.atan(.7/q)*180/Math.PI));
+ const s=C.m*C.m*(3-2*C.m),dx=Math.cos(C.a),dz=Math.sin(C.a),q=W/H,rise=.17+C.e*.95+C.w*.1,far0=(8.6+C.e*8)*C.q+C.w*2.6,back=Math.cos(rise)*far0,h=Math.sin(rise)*far0,ah=1.1+C.q*.9,pf=Math.max(36,Math.min(66,2*Math.atan(.7/q)*180/Math.PI));
  const P=new T.Vector3(C.x-dx*back,0,C.z-dz*back),A=new T.Vector3(C.x+dx*ah,R,C.z+dz*ah);P.y=Math.max(R+h,Math.abs(P.x)>HL||Math.abs(P.z)>HW?1.05:.4);P.lerpVectors(top.pos,P,s);A.lerpVectors(top.at,A,s);
  let fov=top.fov+(pf-top.fov)*s,ox=top.sx+(top.px-top.sx)*s,oy=top.sy+(top.py-top.sy)*s;
  // walking round the table
@@ -339,7 +338,7 @@ const myFlag=()=>$('fm').value;
 {let d='';try{d=localStorage.getItem('snooker-flag')??({'Asia/Karachi':'pk','Asia/Kolkata':'in','Asia/Calcutta':'in','Asia/Dhaka':'bd','Asia/Colombo':'lk','America/Toronto':'ca','Asia/Dubai':'ae','Asia/Riyadh':'sa','Europe/Istanbul':'tr'}[Intl.DateTimeFormat().resolvedOptions().timeZone]||'')}catch{}
  for(const id of['fm','f1','f2']){const e=$(id);e.innerHTML='<option value="">No flag</option>'+Object.entries(FL).sort((a,b)=>a[1][0]<b[1][0]?-1:1).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');e.value=FL[d]?d:'';e.onchange=()=>{if(id!=='f2')try{localStorage.setItem('snooker-flag',e.value)}catch{}}}}
 const remaining=()=>S.phase==='clear'?[2,3,4,5,6,7].filter(v=>v>=S.next).reduce((a,b)=>a+b,0):redsLeft()*8+27+(S.phase==='colour'?7:0);
-const setEye=o=>{if(o&&!eye.on&&view){const f=view.from(),low=f.m>.5;Object.assign(eye,low?{y:f.a,p:.3+tiltUp*.6,d:4.6,x:cue.x,z:cue.z}:{y:-Math.PI/2,p:1.05,d:17,x:0,z:0})}eye.on=!!o&&!!view;$('look').setAttribute('aria-pressed',eye.on);$('look').lastElementChild.textContent=eye.on?'Back to cue':'Look';$('tip').hidden=!eye.on;$('say').hidden=eye.on;kick()};
+const setEye=o=>{if(o&&!eye.on&&view){const f=view.from(),low=f.m>.5;Object.assign(eye,low?{y:f.a,p:.3+tiltUp*.6,d:4.6,x:cue.x,z:cue.z}:{y:-Math.PI/2,p:1.05,d:17,x:0,z:0})}eye.on=!!o&&!!view;$('look').setAttribute('aria-pressed',eye.on);$('look').lastElementChild.textContent=eye.on?'Back':'Look';$('tip').hidden=!eye.on;$('say').hidden=eye.on;kick()};
 const setSpin=(s,e=0)=>{const l=Math.max(1,Math.sqrt(s*s+e*e));s/=l;e/=l;spin=Math.abs(s)<.1?0:s;side=Math.abs(e)<.1?0:e;$('spin').firstElementChild.style.transform=`translate(${side*19}px,${-spin*19}px)`;$('ball').firstElementChild.style.transform=`translate(${side*38}px,${-spin*38}px)`};
 const openSpin=o=>{$('spinbox').hidden=!o;$('spin').setAttribute('aria-expanded',o)};
 let tt=0;const toast=(big,sub)=>{const e=$('toast');e.textContent='';const b=document.createElement('b');b.textContent=big;e.append(b);if(sub)e.append(sub);e.classList.add('go');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('go'),1900)};
@@ -567,6 +566,7 @@ const fromHash=()=>{const c=tidy(location.hash.slice(1));if(!okCode(c))return fa
 addEventListener('hashchange',fromHash);
 $('snd').onclick=()=>{sound=!sound;if(sound)wake();else if(rollGain)rollGain.gain.value=0;$('snd').textContent=`Sound: ${sound?'on':'off'}`;if(S)save()};
 
+for(const id of['say','tip']){const e=$(id);let t=0;const wakeUp=()=>{e.classList.remove('gone');clearTimeout(t);t=setTimeout(()=>e.classList.add('gone'),/Drag/.test(e.textContent)?6500:3800)};new MutationObserver(m=>{if(m.some(q=>q.type==='childList'||q.attributeName==='hidden'))wakeUp()}).observe(e,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});wakeUp()}
 // hide the browser's own bars where the phone allows it
 {const f=$('full'),d=document,el=d.documentElement,can=()=>!!el.requestFullscreen&&d.fullscreenEnabled&&!matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,set=()=>f.hidden=!can()||!!d.fullscreenElement;set();f.onclick=()=>el.requestFullscreen({navigationUI:'hide'}).catch(()=>{f.hidden=true});d.addEventListener('fullscreenchange',set)}
 
