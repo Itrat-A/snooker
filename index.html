@@ -11,6 +11,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" as="image" href="img/cloth.jpg">
+<link rel="preload" as="image" href="img/table.jpg">
+<link rel="preload" as="image" href="img/room.jpg">
+<link rel="preload" as="image" href="img/floor.jpg">
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(lib/archivo.woff2) format("woff2")}
 :root{color-scheme:dark;--room:#26335a;--deep:#1a2342;--a:#ffd21f;--pk:#ff9dbd;--ink:#1a2342}
@@ -145,6 +149,7 @@ details{margin:0 0 18px}summary{cursor:pointer;font-weight:700;padding:10px 0}de
 
 <script src="config.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="img/geo.js"></script>
 <script src="game.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker?.register("sw.js").catch(()=>{})</script>
 </body></html>

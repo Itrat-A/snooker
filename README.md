@@ -44,3 +44,7 @@ If you change anything in `lib/` or `icons/`, raise the number in `CACHE` in `sw
 - Only names, scores and ball positions are stored. Do not put private information in the name box.
 - The rules limit the size of each record and refuse out-of-date writes. They do not stop someone determined from creating many junk matches. On the free plan that could use up the quota, but it cannot create a bill.
 - Old matches are not deleted automatically. You can delete the `m` and `l` branches in the **Data** tab whenever you like.
+
+## Pictures and materials
+
+The files in `img/` were made for this game with Blender. They use wood, leather, floor and furniture scans from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), which are all CC0 (free for any use, no credit needed). If you change a file in `img/`, raise the number in `sw.js`.
