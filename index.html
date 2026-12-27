@@ -28,59 +28,70 @@ button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
 </style></head><body>
 
 <style>
-.stage{position:absolute;inset:0}
+/* everything in play sits in #app, which is always landscape: on an upright phone it is turned a quarter to fill the screen */
+#app{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;--bar:46px;--in:calc(var(--b) + var(--bar))}
+.turn #app{left:100%;transform-origin:0 0;transform:rotate(90deg);--t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px);--l:max(8px,env(safe-area-inset-top,0px));--r:max(8px,env(safe-area-inset-bottom,0px))}
+.stage{position:absolute;inset:0;background:#0d0406}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(95% 80% at 50% 55%,#0000 55%,#0a020588 100%),linear-gradient(#0a020599,#0000 130px)}
-.toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border-radius:14px;padding:16px 26px;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;width:max-content;max-width:80%;z-index:3}
-.toast.go{opacity:.97;box-shadow:0 14px 50px #000c,inset 0 0 0 1px #d3a04a80}.toast b{display:block;font-size:clamp(23px,4.4vw,34px);font-weight:900;line-height:1.1}
-</style>
-<main class="stage" id="stage"><canvas id="cv" aria-label="Snooker table. Drag to turn the cue."></canvas><div class="toast" id="toast"></div></main>
-
-<style>
-header,.pad{position:absolute;z-index:2;pointer-events:none}header button,.pad>*{pointer-events:auto}
-header{top:calc(var(--t) + 8px);left:var(--l);right:var(--r);max-width:760px;margin:auto}
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
-.pl{display:flex;align-items:center;justify-content:space-between;gap:8px;height:54px;border-radius:12px;padding:0 12px;background:linear-gradient(#3c1022f2,#1c0610f2);color:#ffffffb8;transition:background .25s,color .25s}
-#p2{flex-direction:row-reverse}#p2 div{text-align:right}
-.pl b{display:block;font-size:16px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl small{font-size:13px;white-space:nowrap}.pl .dot::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#23b15d;border:2px solid #fff;margin-right:5px}.pl .dot.off::before{background:#0000;border-color:currentColor;opacity:.7}
-.pl output{font-size:32px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
-#p1.on{background:linear-gradient(#ffe066,#f4bd0c);color:var(--ink)}#p2.on{background:linear-gradient(#ffb9d0,#f486ab);color:var(--ink)}.pl,.mid,.sub button{box-shadow:0 4px 16px #0007,inset 0 1px 0 #ffffff26}.sub button{border:1px solid #d3a04a90}
-.mid{min-width:78px;border-radius:12px;background:linear-gradient(#3c1022f2,#1c0610f2);display:grid;place-content:center;justify-items:center;padding:0 8px;font-size:13px;line-height:1.2;text-align:center}
-.balls{display:grid;grid-template-columns:repeat(6,auto);gap:3px;margin-bottom:3px}
-.balls i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 9%,#fff0 26%),var(--c)}.balls i:not(:only-child){width:13px;height:13px}
-.sub{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-top:8px}
-.sub button{background:linear-gradient(#3c1022e6,#1c0610e6);font-size:15px;padding:0 13px;flex:none}
-#note{width:max-content;max-width:100%;margin:4px auto 0;background:var(--ink);border-radius:9px;padding:6px 12px;font-size:14px;font-weight:600;text-align:center}
-#say{font-weight:600;font-size:15px;line-height:1.3;text-align:center;padding:6px 4px;text-shadow:0 1px 4px #000c;min-height:32px}
-/* right-hand lever: pull down, let go */
-#pow{position:absolute;z-index:2;right:var(--r);bottom:calc(var(--b) + 84px);width:62px;height:min(46dvh,340px);border-radius:16px;background:linear-gradient(#3c1022f2,#1c0610f2);border:1px solid #d3a04a90;touch-action:none;cursor:grab;overflow:hidden}
-#pow i{position:absolute;inset:0 0 auto;height:0;background:linear-gradient(#ffd21f,#ff7a2f 60%,#e3202f) 0 0/100% var(--h,300px) no-repeat}
-#pow b{position:absolute;left:5px;right:5px;top:5px;height:50px;border-radius:11px;background:linear-gradient(#fff,#e6dccb);color:var(--ink);display:grid;place-items:center;font-size:15px;font-weight:800;box-shadow:0 2px 8px #0008;pointer-events:none}
-#pow span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;font-weight:700;line-height:1.2;pointer-events:none;text-shadow:0 1px 3px #000c}
-#pow[aria-disabled=true],.pad[aria-disabled=true]{opacity:.35}
-.pad{left:var(--l);right:var(--r);bottom:calc(var(--b) + 12px);display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;max-width:760px;margin:auto}
-#spin{width:62px;height:62px;border-radius:50%;padding:0;border:0;background:radial-gradient(circle at 36% 28%,#fff 0 12%,#f4ead6 45%,#b9a98d);position:relative;box-shadow:0 3px 10px #0009}
+.toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:linear-gradient(#34101df5,#190710f5);color:#fff;border-radius:6px;border-left:5px solid var(--a);padding:12px 26px;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;width:max-content;max-width:70%;z-index:3;box-shadow:0 14px 50px #000c}
+.toast.go{opacity:.97}.toast b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+/* top corners */
+header{position:absolute;z-index:2;pointer-events:none;top:calc(var(--t) + 8px);left:var(--l);right:calc(var(--r) + 66px);display:flex;gap:8px;align-items:flex-start}
+header button{pointer-events:auto;flex:none;background:#1a0810a0;border:1px solid #e2b96a80;border-radius:8px;font-size:14px;padding:0 12px;box-shadow:0 3px 12px #0007}
+header button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--ink)}
+.msg>div{display:inline-block;background:#12050a99;border-radius:8px;padding:4px 12px}.msg>div:empty,.msg>[hidden]{display:none}.msg{flex:1;text-align:left;font-weight:600;font-size:14px;line-height:1.3;padding-top:4px;text-shadow:0 1px 3px #000,0 0 10px #000}
+#note{width:max-content;max-width:100%;margin-top:4px;background:var(--ink);border-radius:8px;padding:5px 12px;font-size:13px}
+/* the cue you pull, on the right */
+#pow{position:absolute;z-index:2;right:var(--r);top:calc(var(--t) + 8px);bottom:calc(var(--in) + 10px);width:56px;border-radius:28px;background:linear-gradient(90deg,#0006,#0000004d 50%,#0006);box-shadow:inset 0 0 0 1px #ffffff40,inset 0 3px 12px #0009;touch-action:none;cursor:grab;overflow:hidden}
+#pow i{position:absolute;inset:0 0 auto;height:0;opacity:.75;background:linear-gradient(#ffd21f,#ff7a2f 60%,#e3202f) 0 0/100% var(--h,300px) no-repeat}
+#pow u{position:absolute;left:50%;top:7px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff 0 12%,#f4ead6 45%,#a99a7f);box-shadow:0 3px 8px #000a}
+#pow b{position:absolute;left:50%;top:40px;width:20px;height:100%;margin-left:-10px;pointer-events:none;clip-path:polygon(32% 0,68% 0,100% 100%,0 100%);background:linear-gradient(90deg,#0000 0 20%,#fff6 38%,#0000 55%,#0007),linear-gradient(#3f8fd0 0 5px,#f1e8d4 5px 13px,#e2b36c 13px 55%,#cf9a50 62%,#d9a441 62% 63.5%,#170a08 63.5% 72%,#d9a441 72% 73%,#56190f 73%)}
+#pow span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;font-weight:800;pointer-events:none;text-shadow:0 0 4px #000,0 1px 3px #000}
+#pow[aria-disabled=true],#spin:disabled{opacity:.4}
+/* the spot on the white, in the left corner */
+#spin{position:absolute;z-index:3;left:var(--l);bottom:calc(var(--b) + 5px);width:62px;height:62px;border-radius:50%;padding:0;border:0;background:radial-gradient(circle at 36% 28%,#fff 0 12%,#f4ead6 45%,#a99a7f);box-shadow:0 0 0 3px #1a0810,0 0 0 4px #e2b96a,0 5px 14px #000b}
+#spin:disabled{opacity:1;filter:brightness(.55)}
 #spin i,#ball i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#d3142e;pointer-events:none}
-#dial{height:62px;border-radius:16px;border:1px solid #d3a04a90;background:linear-gradient(#3c1022f2,#1c0610f2);position:relative;overflow:hidden;touch-action:none;cursor:ew-resize}
-#dial::before{content:"";position:absolute;inset:32px 0 8px;background:repeating-linear-gradient(90deg,#ffffffb0 0 2px,#fff0 2px 14px);background-position-x:var(--x,0px);-webkit-mask:linear-gradient(90deg,#0000,#000 30% 70%,#0000);mask:linear-gradient(90deg,#0000,#000 30% 70%,#0000)}
-#dial::after{content:"";position:absolute;left:50%;top:29px;bottom:5px;width:4px;margin-left:-2px;border-radius:2px;background:var(--a)}
-#dial span{position:absolute;inset:6px 0 auto;text-align:center;font-size:14px;font-weight:700;pointer-events:none}
-#spinbox{position:absolute;z-index:4;left:var(--l);bottom:calc(var(--b) + 84px);background:var(--ink);border-radius:18px;padding:14px;text-align:center;font-size:14px;font-weight:700;box-shadow:0 8px 30px #000a}
-#ball{position:relative;width:132px;height:132px;margin:8px auto;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff 0 10%,#f4ead6 45%,#b9a98d);touch-action:none;cursor:move}
-#spinbox small{display:block;font-size:13px;font-weight:500;margin-top:3px}
-#ball i{width:26px;height:26px;margin:-13px}
-.left #pow{right:auto;left:var(--l)}.left .pad{grid-template-columns:minmax(0,1fr) 62px}.left #spin{order:2}.left #spinbox{left:auto;right:var(--r)}
-@media(max-height:480px){.sub{padding-right:76px}.left .sub{padding:0 0 0 76px}.pl{height:42px}.pl small{display:none}.pl output{font-size:26px}.balls i{width:16px;height:16px}.mid{grid-auto-flow:column;gap:8px;align-items:center}.balls{margin:0}.pad{max-width:none;width:min(46vw,380px);margin:0}.left .pad{left:auto}#pow{bottom:calc(var(--b) + 12px);height:calc(100dvh - 76px - var(--b))}#spinbox{bottom:calc(var(--b) + 80px);padding:8px}#ball{width:96px;height:96px}.left .pad{right:var(--r)}}
-@media(min-width:900px) and (min-height:481px){header{max-width:900px}#pow{right:max(var(--r),3vw)}.left #pow{left:max(var(--l),3vw)}}
+#spinbox{position:absolute;z-index:4;left:var(--l);bottom:calc(var(--in) + 28px);background:linear-gradient(#34101d,#190710);border:1px solid #e2b96a80;border-radius:14px;padding:12px;display:grid;grid-template-columns:auto auto;gap:4px 16px;align-items:center;font-size:14px;font-weight:700;box-shadow:0 8px 30px #000a}
+#spinbox div{text-align:center}#ball{position:relative;width:118px;height:118px;margin:5px auto;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff 0 10%,#f4ead6 45%,#a99a7f);touch-action:none;cursor:move}
+#ball i{width:26px;height:26px;margin:-13px}#spinbox small{display:block;font-size:13px;font-weight:500;max-width:110px;margin-bottom:8px}#spinbox button{display:block;width:100%;margin-top:6px}
+/* score strip along the bottom, like a live broadcast */
+#bar{position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--in);padding:0 var(--r) var(--b) calc(var(--l) + 40px);display:flex;pointer-events:none;background:linear-gradient(#4a1428,#22070f 55%,#16040a);border-top:2px solid #e2b96a;box-shadow:0 -6px 22px #0009;font-variant-numeric:tabular-nums}
+#bar>*{display:flex;align-items:center;gap:8px;padding:0 16px;position:relative;white-space:nowrap}
+.pl{flex:0 1 200px;color:#ffffffc9;transform:skewX(-14deg);transition:background .25s,color .25s}.pl>*{transform:skewX(14deg)}
+#p1{padding-left:38px!important}.pl b{flex:1;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis}.pl output{font-size:27px;line-height:1;font-weight:900}
+.pl.on{color:var(--ink)}#p1.on{background:linear-gradient(#ffe57f,#f0b400)}#p2.on{background:linear-gradient(#ffc3d7,#ef7ba3)}
+.pl b::before{content:"";display:none;width:9px;height:9px;border-radius:50%;background:#19a04e;box-shadow:0 0 0 2px #fff;margin:0 8px 1px 3px}.pl b.dot::before{display:inline-block}.pl b.off::before{background:#777}
+#fr{flex-direction:column;justify-content:center;gap:1px!important;font-weight:900;font-size:17px;line-height:1.05;background:#0005}#bar small{font-size:11.5px;font-weight:600;line-height:1.1;color:#f0d9ae}
+.mid{margin-left:auto}.stack{flex-direction:column;justify-content:center;align-items:flex-start!important;gap:3px!important}
+.balls{display:flex;gap:4px;min-height:15px;align-items:center}.balls i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 10%,#fff0 28%),var(--c);box-shadow:0 1px 3px #000a}
+#left{font-weight:800;font-size:17px;line-height:1.05}
+@container (max-width:760px){.vis{display:none!important}#bar>*{padding:0 11px}}
+@container (max-width:600px){#left{display:none!important}.pl b{font-size:14px}header button{padding:0 9px;font-size:13px}.msg{font-size:13px}}
+@container (max-width:470px){.mid{display:none!important}}
+@media(min-width:900px) and (min-height:560px){#app{--bar:62px}#spin{width:80px;height:80px}#bar{padding-left:calc(var(--l) + 56px)}.pl{flex-basis:280px}.pl b{font-size:21px}.pl output{font-size:36px}#fr,#left{font-size:22px}#bar small{font-size:14px}.balls i{width:20px;height:20px}}
+@container (min-height:560px){header button{font-size:16px;padding:0 16px}.msg{font-size:17px}#pow{top:max(8px,calc(50% - 230px));bottom:calc(var(--in) + 26px)}}
 </style>
-<header><div class="score">
-<div class="pl" id="p1"><div><b></b><small></small></div><output>0</output></div>
-<div class="mid"><div class="balls" id="on"></div><div id="brk"></div></div>
-<div class="pl" id="p2"><div><b></b><small></small></div><output>0</output></div>
-</div><div class="sub"><button id="menu">Menu</button><div id="say" aria-live="polite"></div><button id="cam" hidden></button></div><div id="note" role="status" hidden></div></header>
-<div id="pow" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Shot power. Arrow keys change it, Enter shoots." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><span>Let go<br>to shoot</span><b>Pull</b></div>
-<div class="pad" id="pad"><button id="spin" aria-label="Spin" aria-expanded="false"><i></i></button><div id="dial" aria-label="Fine aim"><span>Fine aim</span></div></div>
-<div id="spinbox" hidden>Top spin<div id="ball"><i></i></div>Back spin<small>Left or right adds side spin</small><div style="display:flex;gap:8px;margin-top:10px"><button id="nospin">Centre</button><button id="spinok" class="y">Done</button></div></div>
+<div id="app">
+<main class="stage" id="stage"><canvas id="cv" aria-label="Snooker table. Drag to turn the cue."></canvas><div class="toast" id="toast"></div></main>
+<header><button id="menu">Menu</button><div class="msg"><div id="say" aria-live="polite"></div><div id="tip" hidden>Drag to walk round, up or down for height. Pinch to zoom. Tap any ball to look at it.</div><div id="note" role="status" hidden></div></div><button id="look" aria-pressed="false">Look around</button><button id="cam" hidden></button><button id="full" hidden aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" style="display:block"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button></header>
+<div id="pow" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Shot power. Arrow keys change it, Enter shoots." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><b></b><span>Pull</span></div>
+<footer id="bar" aria-label="Score">
+<div class="pl" id="p1"><b></b><output>0</output></div>
+<div id="fr"><span id="frs">0 - 0</span><small>Frames</small></div>
+<div class="pl" id="p2"><b></b><output>0</output></div>
+<div class="mid stack"><small id="brk"></small><div class="balls" id="on"></div></div>
+<div class="vis stack"><small id="vt">This visit</small><div class="balls" id="vis"></div></div>
+<div id="left" class="stack"></div>
+</footer>
+<button id="spin" aria-label="Spin" aria-expanded="false"><i></i></button>
+<div id="spinbox" hidden><div>Top spin<div id="ball"><i></i></div>Back spin</div><div><small>Left or right adds side spin</small><button id="nospin">Centre</button><button id="spinok" class="y">Done</button></div></div>
+<div class="ov" id="pause" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><div class="box"><h2 id="pt">Menu</h2><p id="pinfo"></p>
+<div class="acts"><button class="y" id="back">Back to the table</button><button id="snd">Sound: on</button><button id="aims">Aim speed: normal</button><button id="give"></button><button id="fresh">New match</button><button class="hs">Install app</button></div></div></div>
+
+<div class="ov" id="done" role="dialog" aria-modal="true" aria-labelledby="dt" hidden><div class="box"><h2 id="dt"></h2><p id="dinfo"></p>
+<div class="acts"><button class="y" id="next">Next frame</button><button id="fresh2">New match</button></div></div></div>
+</div>
 
 <style>
 .ov{position:fixed;inset:0;z-index:5;background:#1a040cd9;display:grid;place-items:center;align-items:safe center;padding:16px;overflow:auto}
@@ -113,8 +124,10 @@ details{margin:0 0 18px}summary{cursor:pointer;font-weight:700;padding:10px 0}de
 <div><label>Player two<input id="n2" maxlength="14" autocomplete="off" placeholder="Name"></label><label>Aim guide<select id="g2"><option value="1">Full</option><option value="0">Short, harder</option></select></label></div></div></div>
 <details id="rules"><summary>How to play</summary><ul>
 <li>On two phones, one of you creates a match and sends the code. The other enters it and joins. You see each other's shots, and the match waits if one of you leaves. A green dot by your partner's name means they are here now.</li>
-<li>You play from behind the cue. Drag left or right to turn, up or down to move the camera, or tap a ball to aim at it. Each player can switch to the overhead view. Drag slowly for small changes and quickly to swing round. Slide along Fine aim for the tiniest ones. You can change the aim speed in the Menu.</li>
-<li>Pull the power lever down and let go to shoot. Push it back to the top to cancel. Tap the white ball button to add top, back or side spin.</li>
+<li>Hold the phone sideways. The table fills the screen and the score runs along the bottom.</li>
+<li>You play from behind the cue. Drag left or right to turn, slowly for tiny changes and quickly to swing round, or tap a ball to aim at it. Drag up or down to raise or lower your eyes. You can change the aim speed in the Menu.</li>
+<li>Tap Look around to walk round the table. Drag any way, pinch to zoom, and tap any ball to check its angle. Two fingers do the same at any time. Your aim does not move.</li>
+<li>Pull the cue on the right down and let go to shoot. Push it back to the top to cancel. Tap the white ball in the bottom left corner to add top, back or side spin.</li>
 <li>Pot a red (1 point), then any colour, then a red again. Colours come back until the reds are gone.</li>
 <li>Then clear the colours in order: yellow 2, green 3, brown 4, blue 5, pink 6, black 7.</li>
 <li>Hit the wrong ball first, miss everything or pot the white, and the other player gets 4 to 7 points.</li>
@@ -133,12 +146,6 @@ details{margin:0 0 18px}summary{cursor:pointer;font-weight:700;padding:10px 0}de
 <ol id="si" hidden><li>Open this page in Safari.</li><li>Tap Share, then <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>If you are in the middle of a match, note its code. The first time you open the app, enter the code and tap your name.</li></ol>
 <input class="link" id="glink" readonly aria-label="Game link">
 <div class="acts"><button class="y" id="gcopy">Copy game link</button><button id="hclose">Close</button></div></div></div>
-
-<div class="ov" id="pause" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><div class="box"><h2 id="pt">Menu</h2><p id="pinfo"></p>
-<div class="acts"><button class="y" id="back">Back to the table</button><button id="snd">Sound: on</button><button id="aims">Aim speed: normal</button><button id="hand">Power lever: right</button><button id="give"></button><button id="fresh">New match</button><button class="hs">Install app</button></div></div></div>
-
-<div class="ov" id="done" role="dialog" aria-modal="true" aria-labelledby="dt" hidden><div class="box"><h2 id="dt"></h2><p id="dinfo"></p>
-<div class="acts"><button class="y" id="next">Next frame</button><button id="fresh2">New match</button></div></div></div>
 
 <script src="config.js"></script>
 <script src="lib/three.min.js"></script>
