@@ -94,6 +94,7 @@ const simulate=()=>{let n=0;while(step(1/300)&&n++<15000);};
 // ---------- scene ----------
 const TAU=Math.PI*2,wrap=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 // The game is always landscape. On an upright phone #app is turned a quarter, so touches are turned back here.
+const SHARP=[1.6,1.3,1.05,.85,.7];let gfx=0;try{gfx=localStorage.getItem('snooker-gfx')==='1'?1:0}catch{}
 let turned=false;const app=$('app'),L=e=>turned?[e.clientY,document.body.clientWidth-e.clientX]:[e.clientX,e.clientY];
 const orient=()=>{const w=document.body.clientWidth,h=document.body.clientHeight;turned=h>w&&matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('turn',turned);app.style.width=turned?h+'px':'';app.style.height=turned?w+'px':''};orient();
 // walking round the table: yaw and height angle, distance, and the point being looked at
@@ -102,7 +103,7 @@ const cv=$('cv');const PACE=1.15;let tiltUp=.2,held=null,ang=0,power=0,view=null
 let R3=null;try{R3=new THREE.WebGLRenderer({canvas:cv,alpha:false,antialias:true,powerPreference:'high-performance'})}catch{}
 if(R3)view=(()=>{
 const T=THREE,lin=h=>new T.Color(h).convertSRGBToLinear();
-R3.outputEncoding=T.sRGBEncoding;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=.92;;R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;
+R3.outputEncoding=T.sRGBEncoding;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=.92;;R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFShadowMap;R3.shadowMap.autoUpdate=false;
 const sc=new T.Scene();sc.background=lin('#0d0406');const cam=new T.PerspectiveCamera(26,1,.15,220);
 // what the polished surfaces reflect: a dark lounge, three long lamps over the table and the glow of the cloth
 {const e=new T.Scene();e.background=lin('#1a090c');const box=(w,h,d,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m)};
@@ -110,9 +111,9 @@ for(const x of[-5.2,0,5.2])box(3.7,.1,1.5,x,6,0,new T.Color(17,15.4,12.4));
 for(let i=0;i<8;i++){const a=i/8*6.283;box(.5,1.1,.5,Math.cos(a)*13,2.6,Math.sin(a)*13,new T.Color(3.4,2,1))}
 box(60,5,.2,0,-1,-15,lin('#2b120c'));box(60,5,.2,0,-1,15,lin('#2b120c'));box(.2,5,60,-15,-1,0,lin('#2b120c'));box(.2,5,60,15,-1,0,lin('#2b120c'));
 const f=new T.Mesh(new T.CircleGeometry(14,40),new T.MeshBasicMaterial({color:lin('#0c6a41')}));f.rotation.x=-Math.PI/2;f.position.y=-1.4;e.add(f);sc.environment=new T.PMREMGenerator(R3).fromScene(e,.006).texture}
-const small=Math.min(innerWidth,innerHeight)<620,lamp=new T.SpotLight(0xfff0da,1.85,60,.6,.9,0);lamp.position.set(1,22,-1.6);lamp.castShadow=true;lamp.shadow.mapSize.set(2048,2048);lamp.shadow.radius=4;lamp.shadow.camera.near=15;lamp.shadow.camera.far=32;lamp.shadow.bias=-.0004;sc.add(lamp);
+const small=Math.min(innerWidth,innerHeight)<620,lamp=new T.SpotLight(0xfff0da,1.85,60,.6,.9,0);lamp.position.set(1,22,-1.6);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.radius=4;lamp.shadow.camera.near=15;lamp.shadow.camera.far=32;lamp.shadow.bias=-.0004;sc.add(lamp);
 const add=(g,m,x,y,z,sh)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=!!sh;sc.add(o);return o};
-const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
 const I=HL+CU,J=HW+CU,cloth=tex(2048,1024,(g,w,h)=>{const X=x=>(x+I)/(2*I)*w,Z=z=>(z+J)/(2*J)*h,k=w/(2*I);g.fillStyle='#0a5936';g.fillRect(0,0,w,h);
 // woven baize with a nap running up the table
 for(let i=0;i<150000;i++){g.fillStyle=i&1?'#ffffff0d':'#00000012';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,1)}
@@ -122,11 +123,10 @@ g.globalCompositeOperation='multiply';{const q=g.createRadialGradient(w/2,h/2,h*
 g.globalCompositeOperation='screen';for(const x of[.2,.5,.8]){const q=g.createRadialGradient(x*w,h/2,0,x*w,h/2,h*.62);q.addColorStop(0,'#1d4a2c60');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,w,h)}
 g.globalCompositeOperation='source-over';g.strokeStyle='#f4f1e2b8';g.lineWidth=.045*k;g.beginPath();g.moveTo(X(BX),Z(-HW));g.lineTo(X(BX),Z(HW));g.stroke();g.beginPath();g.arc(X(BX),Z(0),DR*k,Math.PI/2,Math.PI*1.5);g.stroke();
 g.fillStyle='#06351fcc';for(const v in SPOT){g.beginPath();g.arc(X(SPOT[v][0]),Z(SPOT[v][1]),.055*k,0,7);g.fill()}});
-const weave=tex(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){const v=((x+y)/4&1?150:104)+Math.random()*44-22|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,4,3)}});weave.encoding=T.LinearEncoding;weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(26,13);
-add(new T.PlaneGeometry(2*I,2*J),new T.MeshStandardMaterial({map:cloth,bumpMap:weave,bumpScale:.012,roughness:.93,envMapIntensity:.22}),0,0,0).rotation.x=-Math.PI/2;
+add(new T.PlaneGeometry(2*I,2*J),new T.MeshLambertMaterial({map:cloth,color:new T.Color(2.5,2.45,2.5)}),0,0,0).rotation.x=-Math.PI/2;
 // flat shapes are drawn in x,z and turned to lie on the table; top is their height
 const slab=(shape,depth,bevel,mat,top)=>{const m=add(new T.ExtrudeGeometry(shape,{depth:depth-2*bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:4,curveSegments:28}),mat,0,top-bevel,0,1);m.rotation.x=Math.PI/2;return m};
-const cush=new T.MeshStandardMaterial({color:lin('#0a5233'),bumpMap:weave,bumpScale:.006,roughness:.88,envMapIntensity:.2}),poly=p=>{const s=new T.Shape();p.forEach((q,i)=>i?s.lineTo(...q):s.moveTo(...q));s.closePath();return s},bv=.05;
+const cush=new T.MeshLambertMaterial({color:lin('#0c6440')}),poly=p=>{const s=new T.Shape();p.forEach((q,i)=>i?s.lineTo(...q):s.moveTo(...q));s.closePath();return s},bv=.05;
 for(const s of[-1,1]){for(const x of[-1,1])slab(poly([[x*(JM+bv+.02),s*(HW+bv)],[x*(HL-JC-bv-.02),s*(HW+bv)],[x*(HL-JC+.12),s*(J+.02)],[x*(JM+bv),s*(J+.02)]]),.33,bv,cush,.33);
  slab(poly([[s*(HL+bv),-(HW-JC-bv-.02)],[s*(HL+bv),HW-JC-bv-.02],[s*(I+.02),HW-JC+.12],[s*(I+.02),-(HW-JC+.12)]]),.33,bv,cush,.33)}
 // each pocket is a hole cut into the frame: centre, radius and the arc that bites into the wood
@@ -136,7 +136,7 @@ const grain=tex(2048,512,(g,w,h)=>{g.fillStyle='#4b190b';g.fillRect(0,0,w,h);con
 for(let i=0;i<60;i++){g.strokeStyle=i%2?'#23080340':'#8a3a1a30';g.lineWidth=10+Math.random()*26;wave(Math.random()*h,Math.random()*30-15)}
 for(let i=0;i<1500;i++){g.strokeStyle=i%3?'#1605024a':'#b4622f30';g.lineWidth=.4+Math.random()*1.5;wave(Math.random()*h,Math.random()*24-12)}
 g.fillStyle='#0e030170';for(let i=0;i<9000;i++)g.fillRect(Math.random()*w,Math.random()*h,4+Math.random()*16,1)});grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(.12,.45);
-const OX=I+.78,OZ=J+.78,wood=new T.MeshPhysicalMaterial({map:grain,roughness:.42,clearcoat:.7,clearcoatRoughness:.16,envMapIntensity:.24});
+const OX=I+.78,OZ=J+.78,wood=new T.MeshStandardMaterial({map:grain,roughness:.3,envMapIntensity:.3});
 {const o=new T.Shape(),k=.55;o.moveTo(-OX+k,-OZ);o.lineTo(OX-k,-OZ);o.quadraticCurveTo(OX,-OZ,OX,-OZ+k);o.lineTo(OX,OZ-k);o.quadraticCurveTo(OX,OZ,OX-k,OZ);o.lineTo(-OX+k,OZ);o.quadraticCurveTo(-OX,OZ,-OX,OZ-k);o.lineTo(-OX,-OZ+k);o.quadraticCurveTo(-OX,-OZ,-OX+k,-OZ);
 const i=new T.Path();for(const q of HO)i.absarc(q[0],q[1],q[2],q[3],q[4],false);i.closePath();o.holes.push(i);slab(o,.9,.06,wood,.42)}
 const dark=new T.MeshStandardMaterial({color:lin('#120805'),roughness:.9,side:T.DoubleSide,envMapIntensity:.15}),brass=new T.MeshStandardMaterial({color:lin('#d3a04a'),metalness:1,roughness:.28}),hole=new T.MeshBasicMaterial({color:0x030102}),hide=new T.MeshStandardMaterial({color:lin('#2a120a'),roughness:.55,envMapIntensity:.5});
@@ -161,20 +161,20 @@ const floor=tex(1024,1024,(g,w,h)=>{g.fillStyle='#1d0c07';g.fillRect(0,0,w,h);co
  // a deep red rug under the table
  const a=w*.17,b=h*.2;g.fillStyle='#3c0c1c';g.fillRect(a,b,w-2*a,h-2*b);g.strokeStyle='#8a6330';g.lineWidth=5;g.strokeRect(a+16,b+16,w-2*a-32,h-2*b-32);g.lineWidth=2;g.strokeRect(a+28,b+28,w-2*a-56,h-2*b-56);
  g.globalCompositeOperation='multiply';let q=g.createRadialGradient(w/2,h/2,w*.05,w/2,h/2,w*.6);q.addColorStop(0,'#1a1210');q.addColorStop(.26,'#5a4a44');q.addColorStop(.5,'#e8dcd0');q.addColorStop(1,'#4a3a34');g.fillStyle=q;g.fillRect(0,0,w,h)});
-const mat=(m,o={})=>{const q=new T.MeshBasicMaterial({map:m,transparent:true,depthWrite:false,toneMapped:false,...o});fade.push(q);return q};
-const p=new T.Mesh(new T.PlaneGeometry(RX,RZ),mat(floor));p.rotation.x=-Math.PI/2;p.position.y=FL;p.renderOrder=-2;room.add(p);
-for(const[w,x,z,ry]of[[RX,0,-RZ/2,0],[RX,0,RZ/2,Math.PI],[RZ,-RX/2,0,Math.PI/2],[RZ,RX/2,0,-Math.PI/2]]){const m=new T.Mesh(new T.PlaneGeometry(w,RH),mat(wall));m.position.set(x,FL+RH/2,z);m.rotation.y=ry;m.renderOrder=-3;room.add(m)}
+const mat=(m,o={})=>{const q=new T.MeshBasicMaterial({map:m,toneMapped:false,...o});fade.push(q);return q};
+const p=new T.Mesh(new T.PlaneGeometry(RX,RZ),mat(floor));p.rotation.x=-Math.PI/2;p.position.y=FL;room.add(p);
+for(const[w,x,z,ry]of[[RX,0,-RZ/2,0],[RX,0,RZ/2,Math.PI],[RZ,-RX/2,0,Math.PI/2],[RZ,RX/2,0,-Math.PI/2]]){const m=new T.Mesh(new T.PlaneGeometry(w,RH),mat(wall));m.position.set(x,FL+RH/2,z);m.rotation.y=ry;room.add(m)}
 const body=new T.Mesh(new T.BoxGeometry(HL*2+1.6,.8,HW*2+1.6),wood);body.position.y=-.85;room.add(body);
 for(const x of[-1,-.34,.34,1])for(const z of[-1,1]){const l=new T.Mesh(new T.CylinderGeometry(.42,.24,3.6,20),wood);l.position.set(x*(HL-.4),-2.9,z*(HW-.3));room.add(l)}}
-const lamps=new T.Group();sc.add(lamps);const shadeM=new T.MeshPhysicalMaterial({color:lin('#0b4a30'),roughness:.25,clearcoat:1,side:T.DoubleSide,transparent:true}),glowM=new T.MeshBasicMaterial({color:0xfff0cc,transparent:true,toneMapped:false}),rodM=new T.MeshStandardMaterial({color:lin('#d9a441'),metalness:1,roughness:.25,transparent:true});
+const lamps=new T.Group(),beams=[];sc.add(lamps);const shadeM=new T.MeshStandardMaterial({color:lin('#0b4a30'),roughness:.2,side:T.DoubleSide,transparent:true}),glowM=new T.MeshBasicMaterial({color:0xfff0cc,transparent:true,toneMapped:false}),rodM=new T.MeshStandardMaterial({color:lin('#d9a441'),metalness:1,roughness:.25,transparent:true});
 // light in the air under each lamp: strongest at the shade, soft at the edges
 const beamM=new T.ShaderMaterial({uniforms:{k:{value:0}},vertexShader:'varying vec3 n,v;varying float h;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);h=uv.y;gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,v;varying float h;uniform float k;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),3.);gl_FragColor=vec4(vec3(1.,.88,.68)*e*h*h*k,1.);}',blending:T.AdditiveBlending,transparent:true,depthWrite:false,side:T.DoubleSide});
 {const pts=[[.16,1.02],[.3,.98],[.42,.82],[.7,.5],[1.02,.2],[1.16,.02],[1.18,0]].map(q=>new T.Vector2(...q)),dome=new T.LatheGeometry(pts,44);
-for(const x of[-6,0,6]){const put=(g,m,y)=>{const o=new T.Mesh(g,m);o.position.set(x,y,0);lamps.add(o);return o};put(dome,shadeM,7);put(new T.CircleGeometry(1.1,40),glowM,7.05).rotation.x=Math.PI/2;put(new T.TorusGeometry(1.18,.035,8,48),rodM,7).rotation.x=Math.PI/2;put(new T.SphereGeometry(.17,16,12),rodM,8.05);put(new T.CylinderGeometry(.03,.03,10,8),rodM,13);put(new T.CylinderGeometry(1.1,3.6,6.6,40,1,true),beamM,3.7)}
+for(const x of[-6,0,6]){const put=(g,m,y)=>{const o=new T.Mesh(g,m);o.position.set(x,y,0);lamps.add(o);return o};put(dome,shadeM,7);put(new T.CircleGeometry(1.1,40),glowM,7.05).rotation.x=Math.PI/2;put(new T.TorusGeometry(1.18,.035,8,48),rodM,7).rotation.x=Math.PI/2;put(new T.SphereGeometry(.17,16,12),rodM,8.05);put(new T.CylinderGeometry(.03,.03,10,8),rodM,13);beams.push(put(new T.CylinderGeometry(1.1,3.6,6.6,40,1,true),beamM,3.7))}
 const rail=new T.Mesh(new T.CylinderGeometry(.05,.05,14,12),rodM);rail.rotation.z=Math.PI/2;rail.position.y=9.6;lamps.add(rail)}
 // soft contact shadows, so the balls sit on the cloth
 const blob=tex(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,4,64,64,62);q.addColorStop(0,'#000000d8');q.addColorStop(.35,'#00000080');q.addColorStop(1,'#00000000');g.fillStyle=q;g.fillRect(0,0,w,h)}),blobM=new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,toneMapped:false});
-const geo=new T.SphereGeometry(R,64,44);for(const b of B){b.m=add(geo,new T.MeshPhysicalMaterial({color:lin(COL[b.v]),roughness:.1,clearcoat:1,clearcoatRoughness:0,envMapIntensity:b.v===7?1:1.15}),0,R,0,1);b.h=new T.Mesh(new T.PlaneGeometry(R*3.3,R*3.3),blobM);b.h.rotation.x=-Math.PI/2;b.h.position.y=.014;sc.add(b.h)}
+const geo=new T.SphereGeometry(R,40,28);for(const b of B){b.m=add(geo,new T.MeshStandardMaterial({color:lin(COL[b.v]),roughness:.07,envMapIntensity:b.v===7?1:1.15}),0,R,0,1);b.h=new T.Mesh(new T.PlaneGeometry(R*3.3,R*3.3),blobM);b.h.rotation.x=-Math.PI/2;b.h.position.y=.014;sc.add(b.h)}
 // red dots on the white, so you can see it slide, roll and spin
 const dots=tex(512,256,(g,w,h)=>{g.fillStyle=COL[0];g.fillRect(0,0,w,h);g.fillStyle='#c81a30';for(let i=0;i<4;i++){g.beginPath();g.arc(w*(i+.5)/4,h/2,13,0,7);g.fill()}g.fillRect(0,0,w,13);g.fillRect(0,h-13,w,13)});
 cue.m.material.color.set(0xffffff);cue.m.material.map=dots;
@@ -183,7 +183,7 @@ const flat=(g,o)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,
 const bar=()=>flat(new T.PlaneGeometry(1,.045).translate(.5,0,0),.85),L1=bar(),L2=bar(),L3=bar(),ring=flat(new T.RingGeometry(R*.82,R,40),.9);L3.children[0].material.opacity=.4;
 const line=(h,x,z,a,l)=>{h.visible=l>.02;h.position.set(x,.025,z);h.rotation.y=-a;h.scale.x=Math.max(.02,l)};
 const stick=new T.Group(),tilt=new T.Group();stick.add(tilt);sc.add(stick);tilt.rotation.z=-.17;
-const part=(r1,r2,l,x,col)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,l,20),new T.MeshPhysicalMaterial({color:lin(col),roughness:col==='#c99a45'?.25:.32,metalness:col==='#c99a45'?1:0,clearcoat:.9,clearcoatRoughness:.12}));m.rotation.z=-Math.PI/2;m.position.x=x-l/2;m.castShadow=true;tilt.add(m)};
+const part=(r1,r2,l,x,col)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,l,20),new T.MeshStandardMaterial({color:lin(col),roughness:col==='#c99a45'?.25:.32,metalness:col==='#c99a45'?1:0}));m.rotation.z=-Math.PI/2;m.position.x=x-l/2;m.castShadow=true;tilt.add(m)};
 part(.04,.04,.05,0,'#2f7fc0');part(.043,.043,.05,-.05,'#c99a45');part(.043,.08,4.9,-.1,'#e0b06a');part(.081,.083,.07,-5,'#c99a45');part(.083,.092,.5,-5.07,'#120807');part(.0925,.093,.05,-5.57,'#c99a45');part(.093,.115,2,-5.62,'#3a120c');part(.116,.116,.08,-7.62,'#0c0605');
 const look=(aiming,pull,full)=>{stick.visible=aiming;for(const o of[L1,L2,L3,ring])o.visible=false;if(!aiming)return;
  const dx=Math.cos(ang),dz=Math.sin(ang);stick.position.set(cue.x,R,cue.z);stick.rotation.y=-ang;
@@ -196,7 +196,7 @@ const look=(aiming,pull,full)=>{stick.visible=aiming;for(const o of[L1,L2,L3,rin
  const gx=cue.x+dx*t,gz=cue.z+dz*t;line(L1,cue.x+dx*R,cue.z+dz*R,ang,t-2*R);ring.visible=true;ring.position.set(gx,.025,gz);
  if(hit){const ox=(hit.x-gx)/(2*R),oz=(hit.z-gz)/(2*R),cs=dx*ox+dz*oz;line(L2,hit.x+ox*R,hit.z+oz*R,Math.atan2(oz,ox),.5+2.6*cs);const px=dx-cs*ox,pz=dz-cs*oz,pl=Math.hypot(px,pz);if(pl>.08)line(L3,gx+px/pl*R,gz+pz/pl*R,Math.atan2(pz,px),1.5*pl)}};
 let W=0,H=0,top=null;
-let sharp=2,rich=true;const fit=force=>{const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h||(w===W&&h===H&&!force))return;W=w;H=h;const dpr=Math.min(devicePixelRatio||1,sharp);R3.setPixelRatio(dpr);R3.setSize(W,H,false);post.size(Math.round(W*dpr),Math.round(H*dpr));
+let sharp=SHARP[0],rich=gfx===1;const fit=force=>{const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h||(w===W&&h===H&&!force))return;W=w;H=h;const dpr=Math.min(devicePixelRatio||1,rich?2:sharp);R3.setPixelRatio(dpr);R3.setSize(W,H,false);if(rich)post.size(Math.round(W*dpr),Math.round(H*dpr));
  // Overhead fills the screen: the wood reaches both side edges, and the camera leans until the height fits too.
  const bar=$('bar').offsetHeight,X=HL+CU+.8,Z=HW+CU+.8,D=80,pos=new T.Vector3(),v=new T.Vector3(),room=H-bar;cam.clearViewOffset();cam.fov=26;cam.aspect=1;cam.near=1;cam.updateProjectionMatrix();
  const at=(x,y,z)=>v.set(x,y,z).project(cam);let f=0,hi=0,lo=0;
@@ -217,7 +217,7 @@ const film=(d,o)=>{if(!top)return false;const snap=C.m<0||calm,k=(v,rate)=>snap?
   P.lerp(new T.Vector3(x,Math.max(off?.8:.32,R+Math.sin(E.p)*E.d),z),l);A.lerp(new T.Vector3(E.x,R*.8,E.z),l);fov+=(pf*1.05-fov)*l;ox*=1-l;oy+=(top.py-oy)*l}
  cam.position.copy(P);cam.up.set(0,1,0);cam.lookAt(A);cam.fov=fov;cam.aspect=W/H;cam.near=Math.max(.15,(P.y-9)*.6);cam.setViewOffset(W,H,ox,oy,W,H);cam.updateMatrixWorld();
  // the lamps would block a view from above
- const up=Math.max(0,Math.min(1,(6.4-P.y)/1.6));lamps.visible=up>.02;for(const m of[shadeM,glowM,rodM])m.opacity=up;beamM.uniforms.k.value=.16*up;
+ const up=Math.max(0,Math.min(1,(6.4-P.y)/1.6));lamps.visible=up>.02;beams.forEach(b=>b.visible=rich);for(const m of[shadeM,glowM,rodM])m.opacity=up;beamM.uniforms.k.value=.16*up;
  // where the far edge of the table ends on screen, so the room behind it can fall out of focus
  {let y=-1;for(const x of[-1,1])for(const z of[-1,1]){const v=new T.Vector3(x*OX,.42,z*OZ).applyMatrix4(cam.matrixWorldInverse);if(v.z<-.2){v.applyMatrix4(cam.projectionMatrix);y=Math.max(y,v.y)}}post.edge=(y+1)/2}
  return far>.0008};
@@ -234,13 +234,16 @@ c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.02);c=mix(c,c*c*(3.-2.*c),.32);vec2 v=(q
  const pass=(m,to)=>{quad.material=m;R3.setRenderTarget(to);R3.render(qs,qc)};
  return{edge:1,size(w,h){main.setSize(w,h);const x=Math.max(2,w>>2),y=Math.max(2,h>>2);a.setSize(x,y);b.setSize(x,y);end.uniforms.p.value.set(1/w,1/h)},
  draw(){if(!rich){R3.setRenderTarget(null);R3.render(sc,cam);return}
-  R3.setRenderTarget(main);R3.render(sc,cam);const sh=R3.shadowMap.autoUpdate;R3.shadowMap.autoUpdate=false;let from=main.texture;for(const k of[1,1.8]){blur.uniforms.t.value=from;blur.uniforms.s.value.set(k/a.width,0);pass(blur,a);blur.uniforms.t.value=a.texture;blur.uniforms.s.value.set(0,k/a.height);pass(blur,b);from=b.texture}
-  end.uniforms.t.value=main.texture;end.uniforms.g.value=b.texture;end.uniforms.e.value=this.edge;pass(end,null);R3.shadowMap.autoUpdate=sh}}})();
+  R3.setRenderTarget(main);R3.render(sc,cam);let from=main.texture;for(const k of[1,1.8]){blur.uniforms.t.value=from;blur.uniforms.s.value.set(k/a.width,0);pass(blur,a);blur.uniforms.t.value=a.texture;blur.uniforms.s.value.set(0,k/a.height);pass(blur,b);from=b.texture}
+  end.uniforms.t.value=main.texture;end.uniforms.g.value=b.texture;end.uniforms.e.value=this.edge;pass(end,null)}}})();
 const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),-R),pt=new T.Vector3();
 const right=new T.Vector3();
-const view={ease:()=>{if(sharp>1.6){sharp=1.5;fit(true)}else if(rich){rich=false;kick()}else if(sharp>1.2){sharp=1.15;fit(true)}},intro:()=>{if(calm)return;Object.assign(E,{k:1,x:0,z:0,y:ang+2.5,p:.42,d:19,r:1.5});C.m=1;kick()},from:()=>({k:E.k,m:C.m,a:C.a}),fit,look,film,size:(x,z)=>{right.setFromMatrixColumn(cam.matrixWorld,0);const a=view.screen(x,z),b=view.screen(x+right.x*R,z+right.z*R);return Math.hypot(a[0]-b[0],a[1]-b[1])},at:e=>{const p=L(e);ray.setFromCamera({x:p[0]/W*2-1,y:1-p[1]/H*2},cam);return ray.ray.intersectPlane(pl,pt)&&{x:pt.x,z:pt.z}},
+let lastSh='';const setSharp=v=>{sharp=v;fit(true)};
+const view={sharp:()=>sharp,setSharp,rich:v=>{rich=v;fit(true);kick()},intro:()=>{if(calm)return;Object.assign(E,{k:1,x:0,z:0,y:ang+2.5,p:.42,d:19,r:1.5});C.m=1;kick()},from:()=>({k:E.k,m:C.m,a:C.a}),fit,look,film,size:(x,z)=>{right.setFromMatrixColumn(cam.matrixWorld,0);const a=view.screen(x,z),b=view.screen(x+right.x*R,z+right.z*R);return Math.hypot(a[0]-b[0],a[1]-b[1])},at:e=>{const p=L(e);ray.setFromCamera({x:p[0]/W*2-1,y:1-p[1]/H*2},cam);return ray.ray.intersectPlane(pl,pt)&&{x:pt.x,z:pt.z}},
  screen:(x,z)=>{const v=new T.Vector3(x,R,z).project(cam);return v.z>1?[-9999,-9999]:[(v.x+1)/2*W,(1-v.y)/2*H]},
  draw:d=>{let busy=false;for(const b of B){if(b.on){b.m.visible=b.h.visible=true;b.m.position.set(b.x,R,b.z);b.h.position.set(b.x,.014,b.z);if(b===cue){wv.set(b.a,b.s,b.c);const w=wv.length();if(w>.01)b.m.quaternion.premultiply(wq.setFromAxisAngle(wv.divideScalar(w),w*d*PACE))}}else if(b.t>0){b.h.visible=false;b.t-=d*3.6;const k=1-Math.max(0,b.t),q=Math.min(1,k*2);b.m.position.set(b.x+(b.pk[0]-b.x)*q,R-k*k*1.1,b.z+(b.pk[1]-b.z)*q);b.m.visible=b.t>0;busy=true}else b.m.visible=b.h.visible=false}
+ // shadows are only redrawn when a ball or the cue has moved, not when just the camera moves
+ let k=stick.visible?ang.toFixed(4)+tilt.position.x.toFixed(3)+cue.x.toFixed(4)+cue.z.toFixed(4):'';for(const b of B)k+=b.on?(b.x+b.z*31).toFixed(4):b.t>0?b.t.toFixed(3):'-';if(k!==lastSh){lastSh=k;R3.shadowMap.needsUpdate=true}
  post.draw();return busy}};return view})();
 
 // ---------- sound ----------
@@ -311,8 +314,14 @@ const settle=()=>{const r=plan;plan=null;S=r.S;lay(r.b);live=false;shot=null;set
 const badge=()=>{document.title=online&&S&&!S.over&&mine()?'Your turn, Snooker for two':'Snooker for two'};
 const speed=p=>.9+(TOP-.9)*Math.pow(p,1.9);
 let began=0,rp=0,sentAim=0,lastAim='';
-let slow=0,strike=0,go=0,last=0,acc=0,raf=0;
-const loop=t=>{raf=0;const gap=t-last,d=Math.min(.06,gap/1000||.016);last=t;let again=false;if(live&&view&&gap<400){slow=gap>30?slow+1:Math.max(0,slow-1);if(slow>25){slow=0;view.ease()}}
+let strike=0,go=0,last=0,acc=0,raf=0;
+// Frame rate watch. If drawing is slow the picture gets a little softer, in steps, until play is smooth.
+let run=0,avg=0,lvl=0,was=0,done=false;try{lvl=Math.max(0,Math.min(SHARP.length-1,+localStorage.getItem('snooker-lvl')||0))}catch{}
+const keepLvl=()=>{try{localStorage.setItem('snooker-lvl',lvl)}catch{}};
+const watch60=gap=>{if(!view||done||document.hidden)return;if(gap>1500){run=0;avg=0;return}if(++run<6)return;avg+=gap;if(run<(gap>70?11:20))return;const ms=avg/(run-5);run=5;avg=0;
+ if(was&&ms>was*.93){done=true;if(ms<40&&lvl){lvl--;view.setSharp(SHARP[lvl]);keepLvl()}return} // not the drawing that is slow, so give the sharpness back
+ was=0;if(ms<23)return;if(gfx){gfx=0;gfxText();try{localStorage.setItem('snooker-gfx',0)}catch{}view.rich(false);was=ms;return}if(lvl<SHARP.length-1){was=ms;lvl++;view.setSharp(SHARP[lvl]);keepLvl()}else done=true};
+const loop=t=>{raf=0;const gap=t-last;watch60(gap);const d=Math.min(.06,gap/1000||.016);last=t;let again=false;
  if(strike>0){strike-=d;again=true;if(strike<=0){strikeCue(hit0);clock=0;hear('tip',.15+go*.85,cue);shot={first:0,pots:[],white:false};live=true;acc=0;began=0;paint()}}
  let mv=false;const c0=began=live?clock:0;if(live){acc+=d*PACE;mv=true;while(acc>1/300&&mv){acc-=1/300;mv=step(1/300)}}
  play(c0);
@@ -321,7 +330,7 @@ const loop=t=>{raf=0;const gap=t-last,d=Math.min(.06,gap/1000||.016);last=t;let 
  if(live&&!mv&&!again)settle();else if(live)again=true;
  if(online&&code&&can()){const a=JSON.stringify([D.rev,+ang.toFixed(4),+cue.x.toFixed(3),+cue.z.toFixed(3),+power.toFixed(2)]);if(a!==lastAim){if(t-sentAim>300){sentAim=t;lastAim=a;beat()}else again=true}}
  if(again||cams)kick()};
-const kick=()=>{if(!raf)raf=requestAnimationFrame(t=>{if(t-last>200)last=t-16;loop(t)})};
+let inLoop=false;const kick=()=>{if(raf)return;const on=inLoop;raf=requestAnimationFrame(t=>{if(!on&&t-last>200){last=t-16;run=0;avg=0}inLoop=true;try{loop(t)}finally{inLoop=false}})};
 const swing=()=>{held={x:cue.x,z:cue.z,a:ang,t:S.turn};S.hand=false;strike=.11;openSpin(false);$('say').textContent='';setPower(0);if(mine())setEye(false);$('pow').setAttribute('aria-disabled','true');$('spin').disabled=true;kick()};
 const shoot=()=>{if(!can()||power<.03){setPower(0);return}
  go=+power.toFixed(4);ang=+ang.toFixed(6);spin=+spin.toFixed(3);side=+side.toFixed(3);lay(snap());{const v=speed(go);hit0={u:+(Math.cos(ang)*v).toFixed(6),w:+(Math.sin(ang)*v).toFixed(6),s:spin,e:side}}const before=snap();S.hand=false;plan=resolve(hit0);
@@ -332,7 +341,7 @@ const shoot=()=>{if(!can()||power<.03){setPower(0);return}
 const can=()=>S&&!live&&!S.over&&strike<=0&&mine();
 let g=null,aimSp=1;
 const pace=(e,dx)=>{const v=Math.abs(dx)/Math.max(4,e.timeStamp-g.t),q=Math.max(0,Math.min(1,(v-.06)/1.2));return q*q*(3-2*q)}; // 0 = creeping, 1 = quick flick
-const AIM=[.55,1,1.7],aimText=()=>$('aims').textContent=`Aim speed: ${['slow','normal','fast'][aimSp]}`;
+const gfxText=()=>$('gfx').textContent=`Graphics: ${gfx?'best':'smooth'}`,AIM=[.55,1,1.7],aimText=()=>$('aims').textContent=`Aim speed: ${['slow','normal','fast'][aimSp]}`;
 if(view){
 const px=(e,b)=>{const p=view.screen(b.x,b.z),q=L(e);return Math.hypot(p[0]-q[0],p[1]-q[1])},fingers=new Map();let lk=null;
 const clampEye=()=>{eye.p=Math.max(.04,Math.min(1.48,eye.p));eye.d=Math.max(1.3,Math.min(21,eye.d));eye.x=Math.max(-HL,Math.min(HL,eye.x));eye.z=Math.max(-HW,Math.min(HW,eye.z))};
@@ -391,6 +400,7 @@ for(const b of HS)b.onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();tr
 $('hclose').onclick=()=>$('home').hidden=true;
 $('gcopy').onclick=async()=>{const b=$('gcopy'),i=$('glink');try{await navigator.clipboard.writeText(i.value);b.textContent='Link copied'}catch{i.focus();i.select();b.textContent='Press and hold the link to copy'}setTimeout(()=>b.textContent='Copy game link',2500)};
 $('give').onclick=()=>{$('pause').hidden=true;if(!can())return;const why=`${S.names[S.turn]} conceded.`;win(S,1-S.turn);if(online)commit(S,snap(),null,why);showEnd(why);paint();save();kick();badge()};
+$('gfx').onclick=()=>{gfx=1-gfx;done=false;was=0;run=0;avg=0;gfxText();try{localStorage.setItem('snooker-gfx',gfx)}catch{}view?.rich(!!gfx)};gfxText();if(view&&lvl)view.setSharp(SHARP[lvl]);
 $('aims').onclick=()=>{aimSp=(aimSp+1)%3;aimText();if(S)save()};
 
 
